@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jethro Dometita | Portfolio</title>
+
+  <meta name="description" content="Portfolio of Jethro Dometita: web developer, video editor, and designer.">
+
+<meta property="og:title" content="Jethro Dometita | Portfolio">
+<meta property="og:description" content="Web developer, video editor, and designer. UGC ads, AI-assisted editing, and web projects.">
+<meta property="og:type" content="website">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0606'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23b3262d' font-family='Impact,sans-serif'>JD</text></svg>">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<canvas id="ripple"></canvas>
+
+<nav class="nav">
+  <a href="#home" class="logo">JD</a>
+
+  <ul class="nav-links">
+    <li><a href="#home">HOME</a></li>
+    <li><a href="#about">ABOUT</a></li>
+    <li><a href="#work">WORK</a></li>
+    <li><a href="#tools">TOOLS</a></li>
+    <li><a href="#contact">CONTACT</a></li>
+  </ul>
+
+  <label class="ripple-toggle">
+    <span>Ripple</span>
+    <input type="checkbox" id="rippleToggle" checked autocomplete="off">
+    <span class="switch"></span>
+  </label>
+</nav>
+
+<header class="hero" id="home">
+  <div class="hero-circle"></div>
+
+  <div class="hero-photo">
+    <img src="assets/images/jethro-hero-cutout.png" alt="Jethro Dometita">
+  </div>
+
+  <div class="hero-content">
+    <p class="eyebrow">WEB DEVELOPER • VIDEO EDITOR • DESIGNER</p>
+    <h1 class="hero-title">PORTFOLIO</h1>
+    <h2 class="hero-name">JETHRO DOMETITA</h2>
+    <span class="hero-line"></span>
+    <p class="hero-intro">
+      I build modern web experiences, create compelling visuals,
+      and tell stories through design and video.
+    </p>
+    <a href="#work" class="btn">VIEW MY WORK →</a>
+
+    <div class="hero-cards">
+      <div class="info-card">BS Information Systems (2026)</div>
+      <div class="info-card">3 Featured Projects</div>
+    </div>
+  </div>
+</header>
+
+<!-- SERVICES -->
+<section class="split" id="services">
+  <div class="section-head">
+    <p class="eyebrow">WHAT I DO</p>
+    <h2 class="section-title">MY SERVICES</h2>
+    <p class="section-sub">Turning ideas into digital experiences.</p>
+  </div>
+
+  <div class="service-grid">
+    <div class="service-card">
+      <span class="icon">&lt;/&gt;</span>
+      <p>Web<br>Development</p>
+    </div>
+    <div class="service-card">
+      <span class="icon">▶</span>
+      <p>Video Editing<br>(UGC/Ads)</p>
+    </div>
+    <div class="service-card">
+      <span class="icon">✦</span>
+      <p>AI-Assisted<br>Editing</p>
+    </div>
+    <div class="service-card">
+      <span class="icon">✎</span>
+      <p>Graphics<br>Design</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="split" id="process">
+  <div class="section-head">
+    <p class="eyebrow">MY PROCESS</p>
+    <h2 class="section-title">HOW I WORK</h2>
+    <p class="section-sub">A simple process. Big results.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <span class="step-num">01</span>
+      <h3>Discover</h3>
+      <p>Understand the goal and requirements.</p>
+    </div>
+    <div class="step">
+      <span class="step-num">02</span>
+      <h3>Design</h3>
+      <p>Plan and create the concept.</p>
+    </div>
+    <div class="step">
+      <span class="step-num">03</span>
+      <h3>Develop</h3>
+      <p>Build and refine the project.</p>
+    </div>
+    <div class="step">
+      <span class="step-num">04</span>
+      <h3>Deliver</h3>
+      <p>Launch and provide support.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SELECTED PROJECTS -->
+<section class="work" id="work">
+  <div class="work-head">
+    <div>
+      <p class="eyebrow">FEATURED WORK</p>
+      <h2 class="section-title">SELECTED PROJECTS</h2>
+    </div>
+  </div>
+
+  <div class="work-grid">
+
+    <!-- Banking App -->
+    <article class="work-card">
+      <div class="work-media">
+        <div class="ph ph-wide">Screenshot ng Banking App</div>
+      </div>
+      <div class="work-info">
+        <div>
+          <h3>Banking App</h3>
+          <p>Java + MySQL banking project.</p>
+        </div>
+        <a href="#" class="arrow">→</a>
+      </div>
+    </article>
+
+  <!-- UGC Video -->
+  <article class="work-card">
+    <button class="work-media work-media-btn" type="button" data-open-videos>
+      <span class="ph ph-wide">Video thumbnail</span>
+      <span class="play-btn">▶</span>
+    </button>
+    <div class="work-info">
+      <div>
+        <h3>UGC Short Video</h3>
+        <p>Engaging vertical content (5–15s).</p>
+      </div>
+      <button class="arrow" type="button" data-open-videos aria-label="Open videos">→</button>
+    </div>
+  </article>
+
+    <!-- Poster -->
+    <article class="work-card">
+      <div class="work-media">
+        <div class="ph ph-wide">Graphics poster mo</div>
+      </div>
+      <div class="work-info">
+        <div>
+          <h3>Graphics Poster</h3>
+          <p>Creative poster design.</p>
+        </div>
+        <a href="#" class="arrow">→</a>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ABOUT + TOOLS -->
+<section class="about" id="about">
+
+  <div class="about-photo">
+    <div class="about-circle"></div>
+    <img src="assets/images/jethro-about-cutout.png" alt="Jethro Dometita">
+  </div>
+
+  <div class="about-text">
+    <p class="eyebrow">ABOUT ME</p>
+    <h2 class="section-title">A LITTLE BIT<br>ABOUT ME</h2>
+    <p>
+      Hi, I'm Jethro Dometita, a BS Information Systems graduate with
+      experience in short-form ad editing, UGC-style content, and web development.
+    </p>
+    <p>
+      I love turning ideas into meaningful digital experiences, and I'm
+      always open to learn, collaborate, and create something great.
+    </p>
+    <a href="#contact" class="btn">LET'S WORK TOGETHER →</a>
+  </div>
+
+  <div class="about-tools" id="tools">
+    <p class="eyebrow">TOOLS I USE</p>
+    <h2 class="section-title">TOOLS &amp; SKILLS</h2>
+
+    <div class="tool-grid">
+      <div class="tool">CapCut<small>Video editing</small></div>
+      <div class="tool">HeyGen<small>AI video</small></div>
+      <div class="tool">ElevenLabs<small>AI voice</small></div>
+      <div class="tool">Higgsfield<small>AI video</small></div>
+      <div class="tool">Claude<small>Workflow automation</small></div>
+      <div class="tool">Canva<small>Design</small></div>
+      <div class="tool">Figma<small>Wireframing</small></div>
+      <div class="tool">Google Workspace<small>Docs &amp; Sheets</small></div>
+    </div>
+
+    <h3 class="skill-label">VIDEO EDITING</h3>
+    <div class="chips">
+      <span class="chip">Short-Form Ad Editing</span>
+      <span class="chip">UGC-Style Ads</span>
+      <span class="chip">Talking-Head Editing</span>
+      <span class="chip">AI-Assisted Video Workflows</span>
+    </div>
+
+    <h3 class="skill-label">TECHNICAL</h3>
+    <div class="chips">
+      <span class="chip">HTML</span>
+      <span class="chip">CSS</span>
+      <span class="chip">Java</span>
+      <span class="chip">C++</span>
+      <span class="chip">Web Development</span>
+      <span class="chip">Wireframing</span>
+      <span class="chip">QA Testing &amp; Test Case Documentation</span>
+      <span class="chip">E-Commerce Product Listing &amp; Content Management</span>
+    </div>
+  </div>
+
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-text">
+    <p class="eyebrow">LET'S COLLABORATE</p>
+    <h2 class="section-title">GET IN TOUCH</h2>
+    <p class="section-sub">Have a project in mind? Let's bring it to life together.</p>
+
+    <div class="contact-links">
+      <a class="pill" href="mailto:jethrodometita.work@gmail.com">✉ jethrodometita.work@gmail.com</a>
+      <a class="pill" href="https://www.facebook.com/share/1FDML8zvUA/" target="_blank" rel="noopener">f Facebook</a>
+    </div>
+  </div>
+
+  <div class="qr-row">
+    <figure class="qr">
+      <img src="assets/images/qr-email.png" alt="QR code para sa email">
+      <figcaption>Email QR</figcaption>
+    </figure>
+    <figure class="qr">
+      <img src="assets/images/qr-facebook.png" alt="QR code para sa Facebook">
+      <figcaption>Facebook QR</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <span>© 2026 Jethro Dometita. All rights reserved.</span>
+  <span class="footer-tag">Build • Create • Inspire</span>
+</footer>
+
+<!-- VIDEO POPUP -->
+<div class="modal" id="videoModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+
+  <div class="modal-box" role="dialog" aria-label="UGC video previews">
+    <button class="modal-close" type="button" data-close aria-label="Close">✕</button>
+    <h3 class="modal-title">UGC SHORT VIDEOS</h3>
+
+<div class="carousel">
+  <button class="car-btn car-prev" type="button" aria-label="Previous">‹</button>
+
+  <div class="stage">
+
+    <div class="slide">
+      <div class="phone">
+        <video src="assets/videos/ugc-1.mp4" playsinline preload="metadata"></video>
+        <button class="play-btn" type="button" aria-label="Play">▶</button>
+      </div>
+      <p class="slide-label">Clip 1</p>
+    </div>
+
+    <div class="slide">
+      <div class="phone">
+        <video src="assets/videos/ugc-2.mp4" playsinline preload="metadata"></video>
+        <button class="play-btn" type="button" aria-label="Play">▶</button>
+      </div>
+      <p class="slide-label">Clip 2</p>
+    </div>
+
+    <div class="slide">
+      <div class="phone">
+        <video src="assets/videos/ugc-3.mp4" playsinline preload="metadata"></video>
+        <button class="play-btn" type="button" aria-label="Play">▶</button>
+      </div>
+      <p class="slide-label">Clip 3</p>
+    </div>
+
+  </div>
+
+  <button class="car-btn car-next" type="button" aria-label="Next">›</button>
+</div>
+
+    <div class="dots"></div>
+
+    <!-- palitan ang # ng Google Drive link mo -->
+    <a class="btn" href="#" target="_blank" rel="noopener">WATCH FULL VIDEO ON GOOGLE DRIVE →</a>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>

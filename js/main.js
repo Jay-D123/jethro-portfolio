@@ -1,0 +1,231 @@
+// ===== Water ripple background =====
+const canvas = document.getElementById('ripple');
+const ctx = canvas.getContext('2d');
+const toggle = document.getElementById('rippleToggle');
+
+const SCALE = 4;      // mas mataas = mas magaan pero mas malabo
+const DAMP = 0.97;    // mas malapit sa 1 = mas matagal mawala ang alon
+
+let w, h, cur, prev, img;
+toggle.checked = true;   // naka-on agad kapag binuksan ang page
+let enabled = true;
+
+// 1. Ihanda ang canvas
+function resize() {
+  w = Math.ceil(window.innerWidth / SCALE);
+  h = Math.ceil(window.innerHeight / SCALE);
+  canvas.width = w;
+  canvas.height = h;
+  cur = new Float32Array(w * h);
+  prev = new Float32Array(w * h);
+  img = ctx.createImageData(w, h);
+}
+
+// 2. Maglagay ng "patak" sa pwesto ng cursor
+function drop(x, y, strength) {
+  const cx = Math.floor(x / SCALE);
+  const cy = Math.floor(y / SCALE);
+  const r = 3;
+  for (let j = -r; j <= r; j++) {
+    for (let i = -r; i <= r; i++) {
+      const px = cx + i;
+      const py = cy + j;
+      if (px > 0 && px < w - 1 && py > 0 && py < h - 1 && i * i + j * j <= r * r) {
+        prev[py * w + px] += strength;
+      }
+    }
+  }
+}
+
+// 3. Kalkulahin kung paano kumakalat ang alon
+function step() {
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      cur[i] = ((prev[i - 1] + prev[i + 1] + prev[i - w] + prev[i + w]) / 2 - cur[i]) * DAMP;
+    }
+  }
+  [prev, cur] = [cur, prev];
+}
+
+// 4. Kulayan ang canvas base sa taas ng alon
+function render() {
+  const d = img.data;
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      const slope = (prev[i - 1] - prev[i + 1]) + (prev[i - w] - prev[i + w]);
+      const a = Math.min(160, Math.max(0, slope) * 0.8);
+      const p = i * 4;
+      d[p] = 200;
+      d[p + 1] = 40;
+      d[p + 2] = 50;
+      d[p + 3] = a;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+// 5. Loop
+function loop() {
+  if (enabled) {
+    step();
+    render();
+  }
+  requestAnimationFrame(loop);
+}
+
+// 6. Mouse at touch
+window.addEventListener('mousemove', (e) => {
+  if (!enabled) return;
+  const speed = Math.min(30, Math.hypot(e.movementX, e.movementY));
+  drop(e.clientX, e.clientY, speed * 6);
+});
+
+window.addEventListener('touchmove', (e) => {
+  if (!enabled) return;
+  const t = e.touches[0];
+  drop(t.clientX, t.clientY, 120);
+}, { passive: true });
+
+// 7. Toggle
+toggle.addEventListener('change', () => {
+  enabled = toggle.checked;
+  if (!enabled) {
+    cur.fill(0);
+    prev.fill(0);
+    ctx.clearRect(0, 0, w, h);
+  }
+});
+
+window.addEventListener('resize', resize);
+
+resize();
+loop();
+
+// ===== Video modal + coverflow carousel =====
+const modal = document.getElementById('videoModal');
+const stage = modal.querySelector('.stage');
+const slides = [...stage.querySelectorAll('.slide')];
+const dotsBox = modal.querySelector('.dots');
+const prevBtn = modal.querySelector('.car-prev');
+const nextBtn = modal.querySelector('.car-next');
+const videos = modal.querySelectorAll('video');
+
+let current = Math.floor((slides.length - 1) / 2);   // gitna ang unang makikita
+
+function pauseAll(except) {
+  videos.forEach((v) => { if (v !== except) v.pause(); });
+}
+
+// layo ng bawat phone mula sa gitna, paikot (walang dulo)
+function wrapOffset(i) {
+  const n = slides.length;
+  let o = i - current;
+  if (o > n / 2) o -= n;
+  if (o < -n / 2) o += n;
+  return o;
+}
+
+// iayos ang pwesto ng bawat phone base sa layo nito sa gitna
+function renderCarousel() {
+  slides.forEach((slide, i) => {
+    const offset = wrapOffset(i);
+    const abs = Math.abs(offset);
+    slide.style.setProperty('--o', offset);
+    slide.style.setProperty('--abs', abs);
+    slide.style.zIndex = 10 - abs;
+    slide.classList.toggle('hidden', abs > 2);
+  });
+
+  dotsBox.querySelectorAll('.dot').forEach((dot, i) => {
+    dot.classList.toggle('active', i === current);
+  });
+}
+
+function go(index) {
+  const n = slides.length;
+  current = ((index % n) + n) % n;   // paikot: pagkatapos ng huli, balik sa una
+  pauseAll();
+  renderCarousel();
+}
+
+// buksan at isara ang popup
+function openModal() {
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  pauseAll();
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+document.querySelectorAll('[data-open-videos]').forEach((el) => {
+  el.addEventListener('click', openModal);
+});
+modal.querySelectorAll('[data-close]').forEach((el) => {
+  el.addEventListener('click', closeModal);
+});
+
+// dots (isa bawat clip)
+slides.forEach((_, i) => {
+  const dot = document.createElement('button');
+  dot.className = 'dot';
+  dot.setAttribute('aria-label', 'Clip ' + (i + 1));
+  dot.addEventListener('click', () => go(i));
+  dotsBox.appendChild(dot);
+});
+
+// click sa phone: kung nasa gilid, dalhin sa gitna. kung nasa gitna, play o pause
+slides.forEach((slide, i) => {
+  const video = slide.querySelector('video');
+  const playBtn = slide.querySelector('.play-btn');
+
+  slide.addEventListener('click', () => {
+    if (i !== current) {
+      go(i);
+      return;
+    }
+    if (video.paused) {
+      pauseAll(video);
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  });
+
+  video.addEventListener('play', () => { playBtn.style.display = 'none'; });
+  video.addEventListener('pause', () => { playBtn.style.display = ''; });
+  video.addEventListener('ended', () => {
+    video.currentTime = 0;
+    playBtn.style.display = '';
+  });
+});
+
+// arrows, keyboard, at swipe
+prevBtn.addEventListener('click', () => go(current - 1));
+nextBtn.addEventListener('click', () => go(current + 1));
+
+window.addEventListener('keydown', (e) => {
+  if (!modal.classList.contains('open')) return;
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'ArrowLeft') go(current - 1);
+  if (e.key === 'ArrowRight') go(current + 1);
+});
+
+let startX = null;
+stage.addEventListener('touchstart', (e) => {
+  startX = e.touches[0].clientX;
+}, { passive: true });
+stage.addEventListener('touchend', (e) => {
+  if (startX === null) return;
+  const dx = e.changedTouches[0].clientX - startX;
+  if (Math.abs(dx) > 40) go(current + (dx < 0 ? 1 : -1));
+  startX = null;
+});
+
+renderCarousel();
