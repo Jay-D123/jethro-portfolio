@@ -754,3 +754,10 @@ button.arrow { background: none; cursor: pointer; font: inherit; }
 .modal-title { font-size: 26px; margin-bottom: 12px; }
 .dots { margin: 12px 0 0; }
 .modal-box .btn { margin-top: 14px; }
+
+.work-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
