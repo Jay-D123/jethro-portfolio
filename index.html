@@ -169,19 +169,19 @@
     </div>
   </article>
 
-    <!-- Poster -->
-    <article class="work-card">
-      <div class="work-media">
-        <div class="ph ph-wide">Graphics poster mo</div>
-      </div>
-      <div class="work-info">
-        <div>
-          <h3>Graphics Poster</h3>
-          <p>Creative poster design.</p>
-        </div>
-        <a href="#" class="arrow">→</a>
-      </div>
-    </article>
+<!-- Poster -->
+<article class="work-card">
+  <button class="work-media work-media-btn" type="button" data-open-posters aria-label="View graphic posters">
+    <img src="assets/posters/poster-thumb.jpg" alt="Selected graphic posters">
+  </button>
+  <div class="work-info">
+    <div>
+      <h3>Graphic Posters</h3>
+      <p>Marketing posters for AniMall and Unleash.</p>
+    </div>
+    <button class="arrow" type="button" data-open-posters aria-label="Open posters">→</button>
+  </div>
+</article>
 
   </div>
 </section>
@@ -322,6 +322,40 @@
     <div class="dots"></div>
 
     <a class="btn" href="https://drive.google.com/drive/folders/1Grhgni12os_MilCkyDigs9T1Hj4iroEd?usp=drive_link" target="_blank" rel="noopener">WATCH FULL VIDEO ON GOOGLE DRIVE →</a>
+  </div>
+</div>
+
+<!-- POSTER POPUP -->
+<div class="modal" id="posterModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+
+  <div class="modal-box" role="dialog" aria-label="Graphic posters">
+    <button class="modal-close" type="button" data-close aria-label="Close">✕</button>
+    <h3 class="modal-title">GRAPHIC POSTERS</h3>
+
+    <div class="carousel">
+      <button class="car-btn car-prev" type="button" aria-label="Previous">‹</button>
+
+      <div class="stage poster-stage">
+        <div class="slide poster-slide"><img src="assets/posters/poster-1.jpg" alt="AniMall poster: More than an App, a community and a marketplace"></div>
+        <div class="slide poster-slide"><img src="assets/posters/poster-2.jpg" alt="Unleash AniMall poster: Connect, Engage, Grow"></div>
+        <div class="slide poster-slide"><img src="assets/posters/poster-3.jpg" alt="Unleash AniMall poster: reasons to become a partner merchant"></div>
+        <div class="slide poster-slide"><img src="assets/posters/poster-4.jpg" alt="Unleash AniMall poster: Paws, Post, and Shop"></div>
+        <div class="slide poster-slide"><img src="assets/posters/poster-5.jpg" alt="AniMall poster: pet services and partner merchant QR"></div>
+        <div class="slide poster-slide"><img src="assets/posters/poster-6.jpg" alt="AniMall poster: Be Our Partner Merchant Now"></div>
+        <div class="slide poster-slide"><img src="assets/posters/poster-7.jpg" alt="Unleash AniMall poster: Why partner with Unleash"></div>
+      </div>
+
+      <button class="car-btn car-next" type="button" aria-label="Next">›</button>
+    </div>
+
+    <div class="dots"></div>
+    <p class="poster-hint">Click the center poster to view it larger</p>
+  </div>
+
+  <!-- palakihing larawan -->
+  <div class="zoom" id="posterZoom">
+    <img src="" alt="">
   </div>
 </div>
 

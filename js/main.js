@@ -103,129 +103,168 @@ window.addEventListener('resize', resize);
 resize();
 loop();
 
-// ===== Video modal + coverflow carousel =====
-const modal = document.getElementById('videoModal');
-const stage = modal.querySelector('.stage');
-const slides = [...stage.querySelectorAll('.slide')];
-const dotsBox = modal.querySelector('.dots');
-const prevBtn = modal.querySelector('.car-prev');
-const nextBtn = modal.querySelector('.car-next');
-const videos = modal.querySelectorAll('video');
+// ===== Carousels: video popup at poster popup =====
+function initCarousel(modalId, openSelector, options = {}) {
+  const modal = document.getElementById(modalId);
+  if (!modal) return;
 
-let current = Math.floor((slides.length - 1) / 2);   // gitna ang unang makikita
+  const stage = modal.querySelector('.stage');
+  const slides = [...stage.querySelectorAll('.slide')];
+  const dotsBox = modal.querySelector('.dots');
+  const prevBtn = modal.querySelector('.car-prev');
+  const nextBtn = modal.querySelector('.car-next');
+  const videos = modal.querySelectorAll('video');
 
-function pauseAll(except) {
-  videos.forEach((v) => { if (v !== except) v.pause(); });
-}
+  let current = Math.floor((slides.length - 1) / 2);   // gitna ang unang makikita
 
-// layo ng bawat phone mula sa gitna, paikot (walang dulo)
-function wrapOffset(i) {
-  const n = slides.length;
-  let o = i - current;
-  if (o > n / 2) o -= n;
-  if (o < -n / 2) o += n;
-  return o;
-}
+  function pauseAll(except) {
+    videos.forEach((v) => { if (v !== except) v.pause(); });
+  }
 
-// iayos ang pwesto ng bawat phone base sa layo nito sa gitna
-function renderCarousel() {
+  // layo ng bawat slide mula sa gitna, paikot (walang dulo)
+  function wrapOffset(i) {
+    const n = slides.length;
+    let o = i - current;
+    if (o > n / 2) o -= n;
+    if (o < -n / 2) o += n;
+    return o;
+  }
+
+  function renderCarousel() {
+    slides.forEach((slide, i) => {
+      const offset = wrapOffset(i);
+      const abs = Math.abs(offset);
+      slide.style.setProperty('--o', offset);
+      slide.style.setProperty('--abs', abs);
+      slide.style.zIndex = 10 - abs;
+      slide.classList.toggle('hidden', abs > 2);
+    });
+
+    dotsBox.querySelectorAll('.dot').forEach((dot, i) => {
+      dot.classList.toggle('active', i === current);
+    });
+  }
+
+  function go(index) {
+    const n = slides.length;
+    current = ((index % n) + n) % n;   // paikot: pagkatapos ng huli, balik sa una
+    pauseAll();
+    renderCarousel();
+  }
+
+  function openModal() {
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    pauseAll();
+    if (options.onClose) options.onClose();
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  // buksan at isara
+  document.querySelectorAll(openSelector).forEach((el) => {
+    el.addEventListener('click', openModal);
+  });
+  modal.querySelectorAll('[data-close]').forEach((el) => {
+    el.addEventListener('click', closeModal);
+  });
+
+  // dots (isa bawat slide)
+  slides.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'dot';
+    dot.setAttribute('aria-label', 'Item ' + (i + 1));
+    dot.addEventListener('click', () => go(i));
+    dotsBox.appendChild(dot);
+  });
+
+  // click sa slide: kung nasa gilid, dalhin sa gitna.
+  // kung nasa gitna: play/pause (video) o palakihin (poster)
   slides.forEach((slide, i) => {
-    const offset = wrapOffset(i);
-    const abs = Math.abs(offset);
-    slide.style.setProperty('--o', offset);
-    slide.style.setProperty('--abs', abs);
-    slide.style.zIndex = 10 - abs;
-    slide.classList.toggle('hidden', abs > 2);
+    const video = slide.querySelector('video');
+    const playBtn = slide.querySelector('.play-btn');
+
+    slide.addEventListener('click', () => {
+      if (i !== current) {
+        go(i);
+        return;
+      }
+      if (video) {
+        if (video.paused) {
+          pauseAll(video);
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      } else if (options.onCenterClick) {
+        options.onCenterClick(slide);
+      }
+    });
+
+    if (video && playBtn) {
+      video.addEventListener('play', () => { playBtn.style.display = 'none'; });
+      video.addEventListener('pause', () => { playBtn.style.display = ''; });
+      video.addEventListener('ended', () => {
+        video.currentTime = 0;
+        playBtn.style.display = '';
+      });
+    }
   });
 
-  dotsBox.querySelectorAll('.dot').forEach((dot, i) => {
-    dot.classList.toggle('active', i === current);
-  });
-}
+  // arrows, keyboard, at swipe
+  prevBtn.addEventListener('click', () => go(current - 1));
+  nextBtn.addEventListener('click', () => go(current + 1));
 
-function go(index) {
-  const n = slides.length;
-  current = ((index % n) + n) % n;   // paikot: pagkatapos ng huli, balik sa una
-  pauseAll();
+  window.addEventListener('keydown', (e) => {
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape') {
+      if (options.onEscape && options.onEscape()) return;   // isara muna ang zoom
+      closeModal();
+    }
+    if (e.key === 'ArrowLeft') go(current - 1);
+    if (e.key === 'ArrowRight') go(current + 1);
+  });
+
+  let startX = null;
+  stage.addEventListener('touchstart', (e) => {
+    startX = e.touches[0].clientX;
+  }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) go(current + (dx < 0 ? 1 : -1));
+    startX = null;
+  });
+
   renderCarousel();
 }
 
-// buksan at isara ang popup
-function openModal() {
-  modal.classList.add('open');
-  modal.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
+// poster: palakihin kapag in-click ang nasa gitna
+const posterZoom = document.getElementById('posterZoom');
+const posterZoomImg = posterZoom.querySelector('img');
+
+function openZoom(slide) {
+  const pic = slide.querySelector('img');
+  posterZoomImg.src = pic.src;
+  posterZoomImg.alt = pic.alt;
+  posterZoom.classList.add('open');
 }
-
-function closeModal() {
-  pauseAll();
-  modal.classList.remove('open');
-  modal.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = '';
+function closeZoom() {
+  posterZoom.classList.remove('open');
 }
+posterZoom.addEventListener('click', closeZoom);
 
-document.querySelectorAll('[data-open-videos]').forEach((el) => {
-  el.addEventListener('click', openModal);
+initCarousel('videoModal', '[data-open-videos]');
+initCarousel('posterModal', '[data-open-posters]', {
+  onCenterClick: openZoom,
+  onEscape: () => {
+    if (posterZoom.classList.contains('open')) { closeZoom(); return true; }
+    return false;
+  },
+  onClose: closeZoom,
 });
-modal.querySelectorAll('[data-close]').forEach((el) => {
-  el.addEventListener('click', closeModal);
-});
-
-// dots (isa bawat clip)
-slides.forEach((_, i) => {
-  const dot = document.createElement('button');
-  dot.className = 'dot';
-  dot.setAttribute('aria-label', 'Clip ' + (i + 1));
-  dot.addEventListener('click', () => go(i));
-  dotsBox.appendChild(dot);
-});
-
-// click sa phone: kung nasa gilid, dalhin sa gitna. kung nasa gitna, play o pause
-slides.forEach((slide, i) => {
-  const video = slide.querySelector('video');
-  const playBtn = slide.querySelector('.play-btn');
-
-  slide.addEventListener('click', () => {
-    if (i !== current) {
-      go(i);
-      return;
-    }
-    if (video.paused) {
-      pauseAll(video);
-      video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
-  });
-
-  video.addEventListener('play', () => { playBtn.style.display = 'none'; });
-  video.addEventListener('pause', () => { playBtn.style.display = ''; });
-  video.addEventListener('ended', () => {
-    video.currentTime = 0;
-    playBtn.style.display = '';
-  });
-});
-
-// arrows, keyboard, at swipe
-prevBtn.addEventListener('click', () => go(current - 1));
-nextBtn.addEventListener('click', () => go(current + 1));
-
-window.addEventListener('keydown', (e) => {
-  if (!modal.classList.contains('open')) return;
-  if (e.key === 'Escape') closeModal();
-  if (e.key === 'ArrowLeft') go(current - 1);
-  if (e.key === 'ArrowRight') go(current + 1);
-});
-
-let startX = null;
-stage.addEventListener('touchstart', (e) => {
-  startX = e.touches[0].clientX;
-}, { passive: true });
-stage.addEventListener('touchend', (e) => {
-  if (startX === null) return;
-  const dx = e.changedTouches[0].clientX - startX;
-  if (Math.abs(dx) > 40) go(current + (dx < 0 ? 1 : -1));
-  startX = null;
-});
-
-renderCarousel();
