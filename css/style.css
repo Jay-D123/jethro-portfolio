@@ -743,7 +743,7 @@ button.arrow { background: none; cursor: pointer; font: inherit; }
 /* ===== Popup: kasya sa screen kahit maliit ang window ===== */
 .stage {
   --phone-w: clamp(120px, calc((100vh - 340px) / 1.95), 200px);
-  --gap: calc(var(--phone-w) * 0.75);
+  --gap: calc(var(--phone-w) * 0.6);
   height: calc(var(--phone-w) * 17 / 9 + 40px);
 }
 
