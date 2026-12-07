@@ -438,6 +438,16 @@ body {
   padding: 14px 12px;
   font-size: 13px;
   font-weight: 600;
+  text-align: center;
+}
+
+.tool-icon {
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 10px;
+  border-radius: 10px;
+  object-fit: contain;
 }
 
 .tool small {
