@@ -930,3 +930,30 @@ button.arrow { background: none; cursor: pointer; font: inherit; }
   .gallery { gap: 4px; padding: 8px; }
   .gal-stage { height: 70vh; }
 }
+
+/* ===== Work card hover ===== */
+.work-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.work-media { overflow: hidden; }
+.work-media img { transition: transform 0.5s ease; }
+
+/* hover lang sa mga device na may mouse, para hindi "dumikit" sa phone */
+@media (hover: hover) {
+  .work-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(179, 38, 45, 0.7);
+    box-shadow: 0 16px 40px rgba(179, 38, 45, 0.22);
+  }
+  .work-card:hover .work-media img {
+    transform: scale(1.05);
+  }
+}
+
+/* respeto sa mga ayaw ng galaw */
+@media (prefers-reduced-motion: reduce) {
+  .work-card,
+  .work-media img { transition: none; }
+  .work-card:hover,
+  .work-card:hover .work-media img { transform: none; }
+}
