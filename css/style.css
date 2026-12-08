@@ -957,3 +957,62 @@ button.arrow { background: none; cursor: pointer; font: inherit; }
   .work-card:hover,
   .work-card:hover .work-media img { transform: none; }
 }
+
+/* ===== Back to top ===== */
+.to-top {
+  position: fixed;
+  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--red);
+  border-radius: 50%;
+  background: rgba(10, 6, 6, 0.8);
+  backdrop-filter: blur(6px);
+  color: var(--red);
+  font-size: 20px;
+  cursor: pointer;
+  z-index: 50;                    /* mas mababa sa popups (100) */
+
+  /* nakatago hangga't hindi nag-i-scroll */
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.3s ease, transform 0.3s ease,
+              visibility 0.3s ease, background 0.2s ease, color 0.2s ease;
+}
+.to-top.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.to-top:hover { background: var(--red); color: var(--cream); }
+
+@media (max-width: 600px) {
+  .to-top { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .to-top { transition: none; }
+} 
+
+/* ===== Arrow sa work cards: eksaktong nasa gitna ===== */
+.work-info .arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  font-size: 0;          /* itago ang text na → */
+  line-height: 0;
+}
+.work-info .arrow::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: currentColor;   /* sumusunod sa kulay: pula, tapos cream kapag hover */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M14 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M14 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}

@@ -429,3 +429,15 @@ galStage.addEventListener('touchend', (e) => {
   if (Math.abs(dx) > 40) showShot(galIndex + (dx < 0 ? 1 : -1));
   galStartX = null;
 });
+
+// ===== Back to top =====
+const toTop = document.getElementById('toTop');
+
+window.addEventListener('scroll', () => {
+  // lalabas kapag lampas na sa isang screen ang na-scroll
+  toTop.classList.toggle('show', window.scrollY > window.innerHeight * 0.8);
+}, { passive: true });
+
+toTop.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
