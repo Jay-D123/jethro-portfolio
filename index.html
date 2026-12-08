@@ -143,7 +143,7 @@
     <!-- Web Projects -->
   <article class="work-card">
     <button class="work-media work-media-btn" type="button" data-open-webprojects aria-label="View web projects">
-      <div class="ph ph-wide">Preview ng Web Projects</div>
+      <img src="assets/webprojects/capstone/capstone-preview.png" alt="Web projects preview">
     </button>
     <div class="work-info">
       <div>
@@ -397,6 +397,70 @@
   <div class="zoom" id="posterZoom">
     <img src="" alt="">
   </div>
+</div>
+
+<!-- WEB PROJECTS POPUP -->
+<div class="modal" id="webModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+
+  <div class="modal-box wp-box" role="dialog" aria-label="Web projects">
+    <button class="modal-close" type="button" data-close aria-label="Close">✕</button>
+    <h3 class="modal-title">WEB PROJECTS</h3>
+
+    <div class="carousel">
+      <button class="car-btn wp-prev" type="button" aria-label="Previous project">‹</button>
+
+      <div class="wp-stage">
+
+        <article class="wp-card">
+          <button class="wp-preview" type="button" aria-label="View screenshots">
+            <img src="assets/webprojects/capstone/capstone-preview.png" alt="Capstone web and mobile app screens">
+            <span class="wp-count">7 screenshots</span>
+          </button>
+
+          <div class="wp-body">
+            <h4 class="wp-title">Inventory &amp; Recipe Management (Capstone)</h4>
+            <p>Team project of four · Built for a real client</p>
+
+            <p class="wp-label">PROBLEM</p>
+            <p>Small food and beverage businesses often track stock, recipes, and waste by hand, which makes it hard to know what is available and what is being lost.</p>
+
+            <p class="wp-label">SOLUTION</p>
+            <p>A web dashboard where the owner manages products, inventory, recipes, and waste records, paired with a mobile ordering app for point of sale. I worked mostly on the web side, designed the UI, contributed to the mobile app, and helped plan the system through DFDs and user stories.</p>
+
+            <div class="chips">
+              <span class="chip">HTML</span>
+              <span class="chip">CSS</span>
+              <span class="chip">JavaScript</span>
+              <span class="chip">PostgreSQL</span>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <button class="car-btn wp-next" type="button" aria-label="Next project">›</button>
+    </div>
+
+    <div class="dots"></div>
+  </div>
+</div>
+
+<!-- SCREENSHOT GALLERY -->
+<div class="modal gallery" id="galleryModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <button class="modal-close gal-close" type="button" data-close aria-label="Close gallery">✕</button>
+
+  <button class="car-btn gal-prev" type="button" aria-label="Previous screenshot">‹</button>
+
+  <figure class="gal-figure">
+    <div class="gal-stage">
+      <img class="gal-img" src="" alt="">
+    </div>
+    <figcaption class="gal-caption"></figcaption>
+  </figure>
+
+  <button class="car-btn gal-next" type="button" aria-label="Next screenshot">›</button>
 </div>
 
 <script src="js/main.js"></script>

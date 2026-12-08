@@ -827,3 +827,106 @@ button.arrow { background: none; cursor: pointer; font: inherit; }
     --poster-w: clamp(130px, min(calc((100vh - 260px) * 0.8), 52vw), 300px);
   }
 }
+
+/* ===== Web Projects popup ===== */
+.wp-box { text-align: left; }
+.wp-box .modal-title { text-align: center; }
+
+.wp-stage { flex: 1; min-width: 0; }
+.wp-card { display: none; }
+.wp-card.active { display: block; }
+
+.wp-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid rgba(179, 38, 45, 0.3);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0f0708;
+  cursor: pointer;
+}
+.wp-preview img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top left;
+}
+
+/* maliit na screenshot-count sa kanto */
+.wp-count {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 6, 6, 0.75);
+  color: var(--cream);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.wp-body { margin-top: 16px; }
+.wp-title {
+  font-family: 'Anton', sans-serif;
+  font-weight: 400;
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+.wp-label {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--red);
+  margin: 14px 0 6px;
+}
+.wp-body p:not(.wp-label) {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.wp-body .chips { margin-top: 14px; }
+
+/* ===== Screenshot gallery ===== */
+.gallery { z-index: 110; gap: 12px; }
+.gallery .modal-backdrop { background: rgba(5, 2, 2, 0.94); }
+.gal-close { z-index: 2; font-size: 22px; }
+
+.gal-prev,
+.gal-next { position: relative; z-index: 1; }
+
+.gal-figure {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 1100px;
+  text-align: center;
+}
+
+.gal-stage {
+  height: min(78vh, 700px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* hindi pinapalaki lampas sa orihinal na laki */
+.gal-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  cursor: zoom-in;
+  transition: transform 0.25s ease;
+}
+.gal-img.zoomed { transform: scale(1.7); cursor: zoom-out; }
+
+.gal-caption { margin-top: 12px; font-size: 13px; color: var(--muted); }
+
+@media (max-width: 600px) {
+  .gallery { gap: 4px; padding: 8px; }
+  .gal-stage { height: 70vh; }
+}

@@ -268,3 +268,164 @@ initCarousel('posterModal', '[data-open-posters]', {
   },
   onClose: closeZoom,
 });
+
+// ===== Web Projects popup =====
+function initWebProjects() {
+  const modal = document.getElementById('webModal');
+  if (!modal) return;
+
+  const cards = [...modal.querySelectorAll('.wp-card')];
+  const dotsBox = modal.querySelector('.dots');
+  const prevBtn = modal.querySelector('.wp-prev');
+  const nextBtn = modal.querySelector('.wp-next');
+  let current = 0;
+
+  // ipakita ang isang project card lang
+  function show(index) {
+    const n = cards.length;
+    current = ((index % n) + n) % n;   // paikot
+    cards.forEach((c, i) => c.classList.toggle('active', i === current));
+    dotsBox.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+    });
+  }
+
+  function openModal() {
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('[data-open-webprojects]').forEach((el) => {
+    el.addEventListener('click', openModal);
+  });
+  modal.querySelectorAll('[data-close]').forEach((el) => {
+    el.addEventListener('click', closeModal);
+  });
+
+  // dots (isa bawat project)
+  cards.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'dot';
+    dot.setAttribute('aria-label', 'Project ' + (i + 1));
+    dot.addEventListener('click', () => show(i));
+    dotsBox.appendChild(dot);
+  });
+
+  // isang project pa lang: itago ang arrows at dots
+  if (cards.length < 2) {
+    prevBtn.style.display = 'none';
+    nextBtn.style.display = 'none';
+    dotsBox.style.display = 'none';
+  }
+
+  prevBtn.addEventListener('click', () => show(current - 1));
+  nextBtn.addEventListener('click', () => show(current + 1));
+
+  window.addEventListener('keydown', (e) => {
+    if (!modal.classList.contains('open')) return;
+    if (document.getElementById('galleryModal').classList.contains('open')) return;   // gallery muna ang sasalo ng keys
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'ArrowLeft') show(current - 1);
+    if (e.key === 'ArrowRight') show(current + 1);
+  });
+
+  show(0);
+}
+
+initWebProjects();
+
+// ===== Screenshot gallery (Layer 3) =====
+// isang array bawat project, sunod sa pagkakasunod ng .wp-card
+const webGalleries = [
+  [
+    { src: 'assets/webprojects/capstone/web-1-inventory.png',       caption: 'Inventory List (web)' },
+    { src: 'assets/webprojects/capstone/web-2-recipes.png',         caption: 'Recipe Management (web)' },
+    { src: 'assets/webprojects/capstone/web-3-waste-tracking.png',  caption: 'Waste Tracking (web)' },
+    { src: 'assets/webprojects/capstone/mobile-1-order-process.png',  caption: 'Order Process (mobile)' },
+    { src: 'assets/webprojects/capstone/mobile-2-order-summary.png',  caption: 'Order Summary and Payment (mobile)' },
+    { src: 'assets/webprojects/capstone/mobile-3-inventory.png',      caption: 'Inventory List (mobile)' },
+    { src: 'assets/webprojects/capstone/mobile-4-transfer.png',       caption: 'Transfer Inventory (mobile)' },
+  ],
+];
+
+const gallery = document.getElementById('galleryModal');
+const galImg = gallery.querySelector('.gal-img');
+const galCaption = gallery.querySelector('.gal-caption');
+const galStage = gallery.querySelector('.gal-stage');
+let galItems = [];
+let galIndex = 0;
+
+function showShot(i) {
+  const n = galItems.length;
+  galIndex = ((i % n) + n) % n;           // paikot
+  const item = galItems[galIndex];
+  galImg.classList.remove('zoomed');
+  galImg.style.transformOrigin = '';
+  galImg.src = item.src;
+  galImg.alt = item.caption;
+  galCaption.textContent = (galIndex + 1) + ' / ' + n + '  ·  ' + item.caption;
+}
+
+function openGallery(projectIndex) {
+  galItems = webGalleries[projectIndex] || [];
+  if (!galItems.length) return;
+  showShot(0);
+  gallery.classList.add('open');
+  gallery.setAttribute('aria-hidden', 'false');
+}
+
+function closeGallery() {
+  gallery.classList.remove('open');
+  gallery.setAttribute('aria-hidden', 'true');
+}
+
+// buksan mula sa preview ng bawat project card
+document.querySelectorAll('#webModal .wp-card').forEach((card, i) => {
+  const count = card.querySelector('.wp-count');
+  if (count && webGalleries[i]) count.textContent = webGalleries[i].length + ' screenshots';
+  card.querySelector('.wp-preview').addEventListener('click', () => openGallery(i));
+});
+
+gallery.querySelector('.gal-prev').addEventListener('click', () => showShot(galIndex - 1));
+gallery.querySelector('.gal-next').addEventListener('click', () => showShot(galIndex + 1));
+gallery.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', closeGallery));
+
+// zoom: click para palakihin sa pwesto ng cursor, click ulit para ibalik
+galImg.addEventListener('click', (e) => {
+  if (galImg.classList.contains('zoomed')) {
+    galImg.classList.remove('zoomed');
+    return;
+  }
+  const r = galImg.getBoundingClientRect();
+  const x = ((e.clientX - r.left) / r.width) * 100;
+  const y = ((e.clientY - r.top) / r.height) * 100;
+  galImg.style.transformOrigin = x + '% ' + y + '%';
+  galImg.classList.add('zoomed');
+});
+
+// keyboard
+window.addEventListener('keydown', (e) => {
+  if (!gallery.classList.contains('open')) return;
+  if (e.key === 'Escape') closeGallery();
+  if (e.key === 'ArrowLeft') showShot(galIndex - 1);
+  if (e.key === 'ArrowRight') showShot(galIndex + 1);
+});
+
+// swipe
+let galStartX = null;
+galStage.addEventListener('touchstart', (e) => {
+  galStartX = e.touches[0].clientX;
+}, { passive: true });
+galStage.addEventListener('touchend', (e) => {
+  if (galStartX === null) return;
+  const dx = e.changedTouches[0].clientX - galStartX;
+  if (Math.abs(dx) > 40) showShot(galIndex + (dx < 0 ? 1 : -1));
+  galStartX = null;
+});
