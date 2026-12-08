@@ -441,3 +441,40 @@ window.addEventListener('scroll', () => {
 toTop.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+
+// ===== Hero parallax =====
+const heroEl = document.querySelector('.hero');
+const heroPhoto = document.querySelector('.hero-photo');
+const heroCircle = document.querySelector('.hero-circle');
+
+// para sa may mouse lang, at hindi sa mga ayaw ng galaw
+const canParallax =
+  window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+if (heroEl && heroPhoto && heroCircle && canParallax) {
+  let targetX = 0, targetY = 0;   // saan papunta
+  let curX = 0, curY = 0;         // nasaan ngayon
+
+  heroEl.addEventListener('mousemove', (e) => {
+    const r = heroEl.getBoundingClientRect();
+    targetX = (e.clientX - r.left) / r.width - 0.5;    // -0.5 hanggang 0.5
+    targetY = (e.clientY - r.top) / r.height - 0.5;
+  });
+
+  heroEl.addEventListener('mouseleave', () => {
+    targetX = 0;
+    targetY = 0;
+  });
+
+  function parallaxLoop() {
+    // dahan-dahang lumalapit sa target para makinis
+    curX += (targetX - curX) * 0.05;
+    curY += (targetY - curY) * 0.05;
+
+    heroPhoto.style.translate = (curX * -20) + 'px ' + (curY * -12) + 'px';
+    heroCircle.style.translate = (curX * 40) + 'px ' + (curY * 25) + 'px';
+
+    requestAnimationFrame(parallaxLoop);
+  }
+  parallaxLoop();
+}
