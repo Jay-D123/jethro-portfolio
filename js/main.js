@@ -344,6 +344,14 @@ initWebProjects();
 // ===== Screenshot gallery (Layer 3) =====
 // isang array bawat project, sunod sa pagkakasunod ng .wp-card
 const webGalleries = [
+
+    [
+    { src: 'assets/webprojects/hris/hris-1-dashboard.png',  caption: 'Dashboard' },
+    { src: 'assets/webprojects/hris/hris-2-attendance.png', caption: 'My Attendance' },
+    { src: 'assets/webprojects/hris/hris-3-calendar.png',   caption: 'Calendar' },
+    { src: 'assets/webprojects/hris/hris-4-leave.png',      caption: 'My Leave' },
+  ],
+
   [
     { src: 'assets/webprojects/capstone/web-1-inventory.png',       caption: 'Inventory List (web)' },
     { src: 'assets/webprojects/capstone/web-2-recipes.png',         caption: 'Recipe Management (web)' },
