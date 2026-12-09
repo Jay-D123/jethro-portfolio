@@ -9,6 +9,7 @@ const DAMP = 0.97;    // mas malapit sa 1 = mas matagal mawala ang alon
 let w, h, cur, prev, img;
 toggle.checked = true;   // naka-on agad kapag binuksan ang page
 let enabled = true;
+let pausedForWarp = false;   // ipapahinga ang ripple habang tumatakbo ang warp
 
 // 1. Ihanda ang canvas
 function resize() {
@@ -68,7 +69,7 @@ function render() {
 
 // 5. Loop
 function loop() {
-  if (enabled) {
+  if (enabled && !pausedForWarp) {
     step();
     render();
   }
@@ -486,3 +487,89 @@ if (heroEl && heroPhoto && heroCircle && canParallax) {
   }
   parallaxLoop();
 }
+
+// ===== Water-drop scroll para sa mga link na #section =====
+const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const warpEl = document.querySelector('.warp');
+const WARP_MS = 600;          // halos tugma sa 0.9s sa CSS
+let scrollFrame = null;
+
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function smoothScrollTo(targetY, duration) {
+  const startY = window.scrollY;
+  const distance = targetY - startY;
+  let startTime = null;
+
+  function frame(now) {
+    if (startTime === null) startTime = now;
+    const t = Math.min((now - startTime) / duration, 1);
+    window.scrollTo(0, startY + distance * easeInOutCubic(t));
+    if (t < 1) {
+      scrollFrame = requestAnimationFrame(frame);
+    } else {
+      scrollFrame = null;
+      pausedForWarp = false;               // tapos na: gumalaw ulit ang ripple
+    }
+  }
+  scrollFrame = requestAnimationFrame(frame);
+}
+
+function cancelSmoothScroll() {
+  if (scrollFrame) {
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = null;
+  }
+  pausedForWarp = false;
+}
+window.addEventListener('wheel', cancelSmoothScroll, { passive: true });
+window.addEventListener('touchstart', cancelSmoothScroll, { passive: true });
+
+// x, y = pwesto ng patak (kung saan nag-click)
+function playWarp(x, y) {
+  if (!warpEl) return;
+  pausedForWarp = true;                    // pahingahin ang ripple canvas para gumaan
+  warpEl.style.setProperty('--wx', x + 'px');
+  warpEl.style.setProperty('--wy', y + 'px');
+  warpEl.classList.remove('go');
+  void warpEl.offsetWidth;                 // i-restart ang animation
+  warpEl.classList.add('go');
+}
+if (warpEl) {
+  warpEl.addEventListener('animationend', (e) => {
+    if (e.animationName === 'drop-dim') warpEl.classList.remove('go');
+  });
+}
+
+document.querySelectorAll('a[href^="#"]').forEach((link) => {
+  link.addEventListener('click', (e) => {
+    const id = link.getAttribute('href');
+    if (id.length < 2) return;
+    const target = document.querySelector(id);
+    if (!target) return;
+
+    e.preventDefault();
+    cancelSmoothScroll();
+
+    if (reduceMotionQuery.matches) {
+      target.scrollIntoView();
+      return;
+    }
+
+    const y = target.getBoundingClientRect().top + window.scrollY;
+    if (Math.abs(y - window.scrollY) < 80) return;
+
+    // kung keyboard ang pinindot (walang pwesto ng mouse), gitna ng link ang patak
+    let ox = e.clientX, oy = e.clientY;
+    if (!ox && !oy) {
+      const r = link.getBoundingClientRect();
+      ox = r.left + r.width / 2;
+      oy = r.top + r.height / 2;
+    }
+
+    playWarp(ox, oy);
+    smoothScrollTo(y, WARP_MS);
+  });
+});

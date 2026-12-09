@@ -6,7 +6,6 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
 
 body {
   background: radial-gradient(ellipse at 75% 0%, #2a0a0d 0%, var(--bg) 60%);
@@ -1057,3 +1056,31 @@ button.arrow { background: none; cursor: pointer; font: inherit; }
 }
 
 .phone .play-btn { z-index: 3; }
+
+/* ===== Dim transition (nav click) ===== */
+.warp {
+  --wx: 50%;                    /* pwesto ng click, galing sa JS */
+  --wy: 50%;
+  position: fixed;
+  inset: 0;
+  z-index: 90;                  /* sa ibabaw ng page, sa ilalim ng popups (100) */
+  pointer-events: none;
+  opacity: 0;
+  /* mas magaan sa pwesto ng click, mas madilim sa gilid */
+  background: radial-gradient(circle at var(--wx) var(--wy),
+    rgba(10, 6, 6, 0.30) 0%,
+    rgba(10, 6, 6, 0.72) 100%);
+}
+
+@keyframes drop-dim {
+  0%   { opacity: 0; }
+  20%  { opacity: 1; }
+  60%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.warp.go { animation: drop-dim 0.7s ease-in-out forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .warp { display: none; }
+}
