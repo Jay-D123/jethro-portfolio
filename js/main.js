@@ -489,8 +489,33 @@ if (heroEl && heroPhoto && heroCircle && canParallax) {
 }
 
 // ===== Water-drop scroll para sa mga link na #section =====
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
+if (!window.location.hash || window.location.hash === '#home') {
+  window.scrollTo(0, 0);
+}
+
 const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const warpEl = document.querySelector('.warp');
+let loaderRevealed = !document.getElementById('loader') || reduceMotionQuery.matches;
+const pendingReveals = new Set();
+const pendingSlides = new Set();
+let heroInView = false;
+let triggerHeroReveal = () => {};
+
+function revealAfterLoader() {
+  if (loaderRevealed) return;
+  loaderRevealed = true;
+  if (!window.location.hash || window.location.hash === '#home') {
+    window.scrollTo(0, 0);
+  }
+  triggerHeroReveal();
+  pendingReveals.forEach((el) => el.classList.add('in'));
+  pendingReveals.clear();
+  pendingSlides.forEach((el) => el.classList.add('in'));
+  pendingSlides.clear();
+}
 const WARP_MS = 600;          // halos tugma sa 0.9s sa CSS
 let scrollFrame = null;
 
@@ -583,8 +608,10 @@ if (revealTargets.length && !reduceMotionQuery.matches && 'IntersectionObserver'
   const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.intersectionRatio >= 0.3) {
-        entry.target.classList.add('in');       // pumasok sa screen: i-play
+        if (loaderRevealed) entry.target.classList.add('in');       // pumasok sa screen: i-play
+        else pendingReveals.add(entry.target);
       } else if (entry.intersectionRatio === 0) {
+        pendingReveals.delete(entry.target);
         entry.target.classList.remove('in');    // tuluyang lumabas: i-reset para maulit
       }
     });
@@ -639,11 +666,23 @@ if (heroContent && heroTitleEl && heroNameEl &&
 
   heroContent.classList.add('hero-anim');               // itago muna ang mga bahagi
 
-  // i-play kapag nasa screen ang hero, i-reset kapag tuluyang nawala (para maulit)
+  triggerHeroReveal = () => {
+    const rect = heroContent.getBoundingClientRect();
+    if (heroInView || (rect.bottom > 0 && rect.top < window.innerHeight * 0.85)) {
+      heroContent.classList.add('hero-in');
+    }
+  };
+
+  // i-play kapag nasa screen ang hero (pagkatapos ng loader), i-reset kapag tuluyang nawala (para maulit)
   const heroObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (entry.intersectionRatio >= 0.3) heroContent.classList.add('hero-in');
-      else if (entry.intersectionRatio === 0) heroContent.classList.remove('hero-in');
+      if (entry.intersectionRatio >= 0.3) {
+        heroInView = true;
+        if (loaderRevealed) heroContent.classList.add('hero-in');
+      } else if (entry.intersectionRatio === 0) {
+        heroInView = false;
+        heroContent.classList.remove('hero-in');
+      }
     });
   }, { threshold: [0, 0.3] });
   heroObserver.observe(heroContent);
@@ -660,8 +699,13 @@ const slideGroups = [
 if (!reduceMotionQuery.matches && 'IntersectionObserver' in window) {
   const slideObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (entry.intersectionRatio >= 0.1) entry.target.classList.add('in');        // i-play
-      else if (entry.intersectionRatio === 0) entry.target.classList.remove('in');  // i-reset
+      if (entry.intersectionRatio >= 0.1) {
+        if (loaderRevealed) entry.target.classList.add('in');        // i-play
+        else pendingSlides.add(entry.target);
+      } else if (entry.intersectionRatio === 0) {
+        pendingSlides.delete(entry.target);
+        entry.target.classList.remove('in');  // i-reset
+      }
     });
   }, { threshold: [0, 0.1] });
 
@@ -910,7 +954,15 @@ if (loaderEl && loaderTimeEl && !reduceMotionQuery.matches) {
   }
 
   root.classList.add('is-loading');                          // i-lock ang scroll
-  window.addEventListener('load', () => { pageLoaded = true; });
+  if (!window.location.hash || window.location.hash === '#home') {
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('load', () => {
+    pageLoaded = true;
+    if (!window.location.hash || window.location.hash === '#home') {
+      window.scrollTo(0, 0);
+    }
+  });
   setTimeout(() => { pageLoaded = true; }, 5000);            // kung may mabagal na file, huwag maghintay nang walang hanggan
 
   const pad = (n) => String(n).padStart(2, '0');
@@ -920,6 +972,9 @@ if (loaderEl && loaderTimeEl && !reduceMotionQuery.matches) {
   }
 
   function finishLoader() {
+    if (!window.location.hash || window.location.hash === '#home') {
+      window.scrollTo(0, 0);
+    }
     loaderEl.classList.add('plunge');                        // parang nahulog sa madilim na tubig habang unti-unting sumisilip ang page
     splashRain();
     const stopPlungeBubbles = startPlungeBubbles();
@@ -933,11 +988,15 @@ if (loaderEl && loaderTimeEl && !reduceMotionQuery.matches) {
 
     setTimeout(() => {
       loaderEl.classList.add('done');                        // tuluyang lilinaw papasok sa portfolio
+      revealAfterLoader();                                   // simulan ang hero/header text animations pagka-reveal ng page
       setTimeout(() => {
         stopRain();
         stopPlungeBubbles();
         loaderEl.remove();
         root.classList.remove('is-loading');                 // i-unlock ang scroll
+        if (!window.location.hash || window.location.hash === '#home') {
+          window.scrollTo(0, 0);
+        }
       }, 400);
     }, 280);
   }
