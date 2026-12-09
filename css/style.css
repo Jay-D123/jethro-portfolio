@@ -754,7 +754,7 @@ button.arrow { background: none; cursor: pointer; font: inherit; }
 .stage {
   --phone-w: clamp(120px, calc((100vh - 340px) / 1.95), 200px);
   --gap: calc(var(--phone-w) * 0.6);
-  height: calc(var(--phone-w) * 17 / 9 + 40px);
+  height: calc(var(--phone-w) * 1.94 + 40px);
 }
 
 .slide,
@@ -1020,3 +1020,53 @@ button.arrow { background: none; cursor: pointer; font: inherit; }
 /* ===== Hero parallax ===== */
 .hero-photo,
 .hero-circle { will-change: translate; }
+
+/* ===== Phone frame (PNG mockup) ===== */
+.phone {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.slide .phone {
+  height: auto;
+  aspect-ratio: 480 / 930;
+}
+
+/* video: nasa likod, eksakto sa butas ng screen */
+.phone video {
+  position: absolute;
+  left: 5.1%;
+  top: 2%;
+  width: 90%;
+  height: 96%;
+  object-fit: cover;
+  border-radius: 9% / 4.5%;
+}
+
+/* frame: nasa harap ng video */
+.phone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../assets/images/phone-frame.png') center / 100% 100% no-repeat;
+  pointer-events: none;     /* para dumaan pa rin ang click sa ilalim */
+  z-index: 2;
+}
+
+.phone .play-btn { z-index: 3; }
+
+/* ===== Hover preview video sa Video Ad Edits card ===== */
+.work-preview-video {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  width: calc(100% - 40px);
+  height: calc(100% - 40px);
+  object-fit: cover;
+  border-radius: 8px;
+  opacity: 0;               /* nakatago muna */
+  pointer-events: none;
+}
