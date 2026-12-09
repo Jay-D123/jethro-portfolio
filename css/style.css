@@ -1084,3 +1084,131 @@ button.arrow { background: none; cursor: pointer; font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .warp { display: none; }
 }
+
+/* ===== Text reveal habang nag-i-scroll (labas ng popups) ===== */
+.reveal { opacity: 0; }
+
+/* maliliit na text: dahan-dahang umaangat */
+.eyebrow.reveal,
+.section-sub.reveal {
+  transform: translateY(14px);
+  transition: opacity 0.4s ease var(--d, 0ms),
+              transform 0.4s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms);
+}
+.eyebrow.reveal.in,
+.section-sub.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* title: dumudulas pataas mula sa ilalim ng linya (masked reveal) */
+.section-title.reveal { opacity: 1; }
+
+.section-title .line {
+  display: block;
+  overflow: hidden;              /* ito ang "mask" */
+  padding-bottom: 0.08em;        /* para hindi maputol ang ilalim ng letra */
+  margin-bottom: -0.08em;
+}
+.section-title .line-in {
+  display: block;
+  transform: translateY(110%);   /* nakatago sa ilalim ng mask */
+}
+.section-title.in .line-in {
+  transform: none;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1)
+              calc(var(--d, 0ms) + var(--i, 0) * 70ms);
+  }
+
+/* sunod-sunod: eyebrow, tapos title, tapos sub */
+.eyebrow.reveal       { --d: 0ms; }
+.section-title.reveal { --d: 60ms; }
+.section-sub.reveal   { --d: 160ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .section-title .line-in { transform: none; transition: none; }
+}
+
+/* ===== Hero intro animation ===== */
+/* ang JS ang naglalagay ng .hero-anim, kaya kung hindi tumakbo ang JS, makikita pa rin ang text */
+.hero-anim .eyebrow,
+.hero-anim .hero-intro { opacity: 0; }
+
+.hero-anim .eyebrow { transform: translateY(12px); }
+.hero-anim .hero-intro { transform: translateX(48px); }          /* sa kanan manggagaling */
+.hero-anim .hero-line { transform: scaleX(0); transform-origin: left center; }
+
+/* "PORTFOLIO": dumudulas pataas mula sa ilalim ng linya */
+.hero-title .hmask {
+  display: block;
+  width: max-content;             /* kasinglapad ng text, para hindi maputol ang gilid */
+  overflow: hidden;
+  padding: 0.12em 0 0.08em;       /* may espasyo para hindi maputol ang taas at baba ng letra */
+  margin: -0.12em 0 -0.08em;
+}
+.hero-title .hmask-in {
+  display: block;
+  transform: translateY(115%);
+}
+
+/* pangalan: bawat letra ay umiikot bago tumigil */
+.hn-word { display: inline-block; white-space: nowrap; }
+.hn-letter {
+  display: inline-block;
+  opacity: 0;
+  transform: perspective(600px) rotateY(-540deg) translateY(0.5em) scale(0.5);
+}
+
+/* ===== kapag nasa screen na ang hero: i-play (huli sa file para manalo) ===== */
+.hero-in .eyebrow {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hero-in .hero-title .hmask-in {
+  transform: none;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) 80ms;
+}
+.hero-in .hn-letter {
+  opacity: 1;
+  transform: perspective(600px) rotateY(0deg) translateY(0) scale(1);
+  transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) calc(250ms + var(--i, 0) * 30ms),
+              opacity 0.25s ease calc(250ms + var(--i, 0) * 30ms);
+}
+.hero-in .hero-line {
+  transform: scaleX(1);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 250ms; 
+}
+.hero-in .hero-intro {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s ease 250ms,                                  /* dati 700ms */
+              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 250ms;       /* dati 700ms */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-anim .eyebrow,
+  .hero-anim .hero-intro { opacity: 1; transform: none; }
+}
+
+/* ===== Description: slide from right ===== */
+.slide-r {
+  opacity: 0;
+  transform: translateX(56px);
+}
+.slide-r.in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.4s ease var(--sd, 0ms),
+            transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--sd, 0ms);
+}
+
+/* sa phone: mas maliit ang layo para hindi lumampas sa gilid ng screen */
+@media (max-width: 600px) {
+  .slide-r { transform: translateX(16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-r { opacity: 1; transform: none; }
+}

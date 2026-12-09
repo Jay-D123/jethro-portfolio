@@ -573,3 +573,105 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
     smoothScrollTo(y, WARP_MS);
   });
 });
+
+// ===== Text reveal habang nag-i-scroll =====
+// ang mga nasa loob ng popups at hero ay hindi kasama
+const revealTargets = [...document.querySelectorAll('.eyebrow, .section-title')]
+  .filter((el) => !el.closest('.modal, .hero'));
+
+if (revealTargets.length && !reduceMotionQuery.matches && 'IntersectionObserver' in window) {
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.intersectionRatio >= 0.3) {
+        entry.target.classList.add('in');       // pumasok sa screen: i-play
+      } else if (entry.intersectionRatio === 0) {
+        entry.target.classList.remove('in');    // tuluyang lumabas: i-reset para maulit
+      }
+    });
+  }, { threshold: [0, 0.3], rootMargin: '0px 0px -8% 0px' });
+
+  revealTargets.forEach((el) => {
+    // title: hatiin sa mga linya (sa <br>) at balutin ng "mask"
+    if (el.classList.contains('section-title')) {
+      const lines = el.innerHTML.split(/<br\s*\/?>/i);
+      el.innerHTML = lines
+        .map((t, i) =>
+          '<span class="line"><span class="line-in" style="--i:' + i + '">' + t.trim() + '</span></span>')
+        .join('');
+    }
+    el.classList.add('reveal');
+    revealObserver.observe(el);
+  });
+}
+
+// ===== Hero intro animation =====
+const heroContent = document.querySelector('.hero-content');
+const heroTitleEl = document.querySelector('.hero-title');
+const heroNameEl = document.querySelector('.hero-name');
+
+if (heroContent && heroTitleEl && heroNameEl &&
+    !reduceMotionQuery.matches && 'IntersectionObserver' in window) {
+
+  // "PORTFOLIO": balutin sa "mask" para makadulas pataas
+  heroTitleEl.innerHTML =
+    '<span class="hmask"><span class="hmask-in">' + heroTitleEl.textContent.trim() + '</span></span>';
+
+  // pangalan: hatiin sa letra, naka-grupo sa salita para hindi maputol sa gitna ng salita
+  const fullName = heroNameEl.textContent.trim();
+  heroNameEl.setAttribute('aria-label', fullName);      // para mabasa pa rin ng screen reader
+  heroNameEl.innerHTML = '';
+  let letterNo = 0;
+  const words = fullName.split(' ');
+  words.forEach((word, wi) => {
+    const wordEl = document.createElement('span');
+    wordEl.className = 'hn-word';
+    wordEl.setAttribute('aria-hidden', 'true');
+    [...word].forEach((ch) => {
+      const letter = document.createElement('span');
+      letter.className = 'hn-letter';
+      letter.style.setProperty('--i', letterNo++);      // pagkakasunod-sunod ng letra
+      letter.textContent = ch;
+      wordEl.appendChild(letter);
+    });
+    heroNameEl.appendChild(wordEl);
+    if (wi < words.length - 1) heroNameEl.appendChild(document.createTextNode(' '));
+  });
+
+  heroContent.classList.add('hero-anim');               // itago muna ang mga bahagi
+
+  // i-play kapag nasa screen ang hero, i-reset kapag tuluyang nawala (para maulit)
+  const heroObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.intersectionRatio >= 0.3) heroContent.classList.add('hero-in');
+      else if (entry.intersectionRatio === 0) heroContent.classList.remove('hero-in');
+    });
+  }, { threshold: [0, 0.3] });
+  heroObserver.observe(heroContent);
+}
+
+// ===== Description: slide from right =====
+// base = unang delay (ms), gap = dagdag na delay kada susunod na text
+const slideGroups = [
+  { sel: '.section-sub',                base: 100, gap: 0 },
+  { sel: '.about-text p:not(.eyebrow)', base: 0,   gap: 90 },
+  { sel: '.step p',                     base: 100, gap: 70 },
+];
+
+if (!reduceMotionQuery.matches && 'IntersectionObserver' in window) {
+  const slideObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.intersectionRatio >= 0.1) entry.target.classList.add('in');        // i-play
+      else if (entry.intersectionRatio === 0) entry.target.classList.remove('in');  // i-reset
+    });
+  }, { threshold: [0, 0.1] });
+
+  slideGroups.forEach(({ sel, base, gap }) => {
+    [...document.querySelectorAll(sel)]
+      .filter((el) => !el.closest('.modal, .hero, .work-card'))   // hindi kasama ang popups at cards
+      .forEach((el, i) => {
+        el.style.setProperty('--sd', (base + i * gap) + 'ms');
+        el.classList.add('slide-r');
+        slideObserver.observe(el);
+      });
+  });
+}
