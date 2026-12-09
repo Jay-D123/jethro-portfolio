@@ -1057,16 +1057,3 @@ button.arrow { background: none; cursor: pointer; font: inherit; }
 }
 
 .phone .play-btn { z-index: 3; }
-
-/* ===== Hover preview video sa Video Ad Edits card ===== */
-.work-preview-video {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  width: calc(100% - 40px);
-  height: calc(100% - 40px);
-  object-fit: cover;
-  border-radius: 8px;
-  opacity: 0;               /* nakatago muna */
-  pointer-events: none;
-}
