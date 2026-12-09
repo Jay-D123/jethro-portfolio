@@ -1212,3 +1212,283 @@ button.arrow { background: none; cursor: pointer; font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .slide-r { opacity: 1; transform: none; }
 }
+
+/* ===== Loading screen ===== */
+.loader {
+  --p: 0;                      /* pang-preview lang (0 hanggang 1); ang JS ang magpapalit nito sa Step 15b */
+  position: fixed;
+  inset: 0;
+  z-index: 1000;                  /* sa ibabaw ng lahat, pati nav at popups */
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+
+  /* fail-safe: kahit hindi tumakbo ang JS, kusa itong mawawala pagkalipas ng 8 segundo */
+  animation: loader-failsafe 0.4s ease 8s forwards;
+}
+.loader::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 75% 0%, #2a0a0d 0%, var(--bg) 60%);
+  transition: opacity 0.42s ease;
+}
+@keyframes loader-failsafe {
+  to { opacity: 0; visibility: hidden; }
+}
+
+.loader-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ===== Glass JD sa gitna ===== */
+.loader-center {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+.loader-glow {
+  position: absolute;
+  width: clamp(220px, 34vw, 340px);
+  height: clamp(180px, 28vw, 280px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(179, 38, 45, 0.34) 0%, rgba(179, 38, 45, 0.08) 52%, transparent 74%);
+  filter: blur(18px);
+  opacity: calc(0.25 + var(--p, 0) * 0.75);
+  transform: scale(calc(0.86 + var(--p, 0) * 0.22));
+  pointer-events: none;
+}
+
+.loader-jd {
+  position: relative;
+  z-index: 1;
+  width: clamp(150px, 24vw, 240px);
+  height: auto;
+  overflow: visible;
+  filter:
+    drop-shadow(0 16px 32px rgba(0, 0, 0, 0.75))
+    drop-shadow(0 0 22px rgba(179, 38, 45, calc(0.12 + var(--p, 0) * 0.35)));
+}
+
+/* taas ng pulang tubig sa loob ng glass JD ayon sa --p (0 = walang laman, 1 = puno) */
+.loader-water-level {
+  transform: translateY(calc((1 - var(--p, 0)) * 238px - 16px));
+  will-change: transform;
+}
+
+.loader-wave-front {
+  animation: jd-wave-front 1.35s linear infinite;
+  will-change: transform;
+}
+.loader-wave-back {
+  animation: jd-wave-back 1.85s linear infinite;
+  will-change: transform;
+}
+
+@keyframes jd-wave-front {
+  from { transform: translateX(0); }
+  to   { transform: translateX(170px); }
+}
+@keyframes jd-wave-back {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-170px); }
+}
+
+.loader-bubble {
+  animation: jd-bubble-rise 1.35s ease-in-out infinite;
+}
+.loader-bubble.b2 { animation-duration: 1.15s; animation-delay: -0.4s; }
+.loader-bubble.b3 { animation-duration: 1.65s; animation-delay: -0.9s; }
+.loader-bubble.b4 { animation-duration: 1.25s; animation-delay: -0.2s; }
+.loader-bubble.b5 { animation-duration: 1.5s; animation-delay: -1.1s; }
+.loader-bubble.b6 { animation-duration: 1.3s; animation-delay: -0.7s; }
+.loader-bubble.b7 { animation-duration: 1.55s; animation-delay: -0.3s; }
+.loader-bubble.b8 { animation-duration: 1.2s; animation-delay: -0.85s; }
+.loader-bubble.b9 { animation-duration: 1.45s; animation-delay: -0.5s; }
+.loader-bubble.b10 { animation-duration: 1.6s; animation-delay: -1.05s; }
+.loader-bubble.b11 { animation-duration: 1.25s; animation-delay: -0.15s; }
+.loader-bubble.b12 { animation-duration: 1.4s; animation-delay: -0.65s; }
+.loader-bubble.b13 { animation-duration: 1.5s; animation-delay: -0.95s; }
+.loader-bubble.b14 { animation-duration: 1.35s; animation-delay: -0.35s; }
+
+@keyframes jd-bubble-rise {
+  0%   { transform: translate(0, 12px) scale(0.65); opacity: 0; }
+  20%  { transform: translate(-2px, 4px) scale(0.95); opacity: 0.85; }
+  65%  { transform: translate(2.5px, -14px) scale(1.05); opacity: 0.72; }
+  100% { transform: translate(-1px, -28px) scale(0.9); opacity: 0; }
+}
+
+/* ===== Timeline sa ilalim ===== */
+.loader-bottom {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 12vh;
+  width: min(560px, 82vw);
+  transform: translateX(-50%);
+}
+
+.loader-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 14px;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+}
+.loader-label { color: var(--red); font-weight: 600; }
+.loader-timecode {
+  color: var(--cream);
+  font-variant-numeric: tabular-nums;     /* pantay ang lapad ng mga numero, hindi tumatalon */
+  letter-spacing: 0.12em;
+}
+
+.loader-track {
+  position: relative;
+  height: 34px;
+  border-top: 1px solid rgba(241, 230, 208, 0.18);
+  border-bottom: 1px solid rgba(241, 230, 208, 0.18);
+  /* ruler: maliit na guhit kada 10px, mas mahaba kada 50px */
+  background:
+    repeating-linear-gradient(to right, rgba(241, 230, 208, 0.5) 0 1px, transparent 1px 50px) 0 100% / 100% 14px no-repeat,
+    repeating-linear-gradient(to right, rgba(241, 230, 208, 0.28) 0 1px, transparent 1px 10px) 0 100% / 100% 8px no-repeat;
+}
+
+/* pulang bahagi sa likod ng playhead, parang clip sa timeline */
+.loader-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--p) * 100%);
+  background: linear-gradient(to right, rgba(179, 38, 45, 0), rgba(179, 38, 45, 0.4));
+}
+
+/* playhead: patayong pulang linya na may maliit na tatsulok sa taas */
+.loader-playhead {
+  position: absolute;
+  top: -10px;
+  bottom: -10px;
+  left: calc(var(--p) * 100%);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--red);
+  box-shadow: 0 0 12px rgba(179, 38, 45, 0.8);
+}
+.loader-playhead::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-style: solid;
+  border-width: 7px 5px 0 5px;
+  border-color: var(--red) transparent transparent transparent;
+}
+
+/* hindi ipapakita sa mga ayaw ng galaw */
+@media (prefers-reduced-motion: reduce) {
+  .loader { display: none; }
+}
+
+/* ===== Loader: paglubog sa madilim na tubig + pag-alis ===== */
+.loader-plunge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 126vh;
+  z-index: 3;
+  transform: translateY(106vh);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.loader-plunge-wave {
+  display: block;
+  width: 200%;
+  height: 14vh;
+  margin-bottom: -2px;
+  fill: rgba(24, 5, 8, 0.72);
+  filter: drop-shadow(0 -6px 18px rgba(179, 38, 45, 0.42));
+}
+
+.loader-plunge-depth {
+  width: 100%;
+  height: 112vh;
+  background: linear-gradient(
+    to bottom,
+    rgba(24, 5, 8, 0.72) 0%,
+    rgba(16, 4, 6, 0.58) 38%,
+    rgba(10, 4, 5, 0.36) 78%,
+    rgba(10, 6, 6, 0.14) 100%
+  );
+  backdrop-filter: blur(2px);
+}
+
+.loader-bubbles-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.loader.plunge::before {
+  opacity: 0;
+}
+
+.loader.plunge .loader-rain {
+  opacity: 0.35;
+  transition: opacity 0.38s ease;
+}
+
+.loader.plunge .loader-center {
+  transform: translateY(-14vh) scale(1.05);
+  filter: blur(3px);
+  opacity: 0;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.34s ease,
+              opacity 0.32s ease;
+}
+
+.loader.plunge .loader-bottom {
+  transform: translate(-50%, -8vh);
+  opacity: 0;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.loader.plunge .loader-plunge {
+  transform: translateY(-18vh);
+  transition: transform 0.46s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.loader.plunge .loader-plunge-wave {
+  animation: plunge-wave-slide 0.8s linear infinite;
+}
+
+@keyframes plunge-wave-slide {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.loader.done {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.38s ease, visibility 0s linear 0.38s;
+}
+
+/* hindi makaka-scroll habang nagloload (may nakareserbang espasyo para sa scrollbar, para hindi tumalon ang layout) */
+html.is-loading {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}

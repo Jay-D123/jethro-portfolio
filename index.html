@@ -24,6 +24,192 @@
 </head>
 <body>
 
+<!-- LOADING SCREEN -->
+<div class="loader" id="loader" aria-hidden="true">
+  <canvas class="loader-rain" id="loaderRain"></canvas>
+
+  <div class="loader-center">
+    <span class="loader-glow" aria-hidden="true"></span>
+    <svg class="loader-jd" viewBox="0 0 340 260" role="img" aria-label="JD">
+      <defs>
+        <!-- Hollow JD silhouette (outer J + outer/inner D with evenodd) -->
+        <path id="jdShape"
+          d="M 114 22 L 154 22 Q 158 22 158 26 L 158 170 C 158 214 128 238 89 238 C 50 238 20 214 20 170 L 20 142 Q 20 138 24 138 L 64 138 Q 68 138 68 142 L 68 168 C 68 184 77 192 89 192 C 101 192 110 184 110 168 L 110 26 Q 110 22 114 22 Z
+             M 186 22 L 234 22 C 294 22 320 58 320 130 C 320 202 294 238 234 238 L 186 238 Q 182 238 182 234 L 182 26 Q 182 22 186 22 Z
+             M 232 66 L 237 66 C 262 66 272 86 272 130 C 272 174 262 194 237 194 L 232 194 Q 229 194 229 191 L 229 69 Q 229 66 232 66 Z" />
+
+        <clipPath id="jdClip">
+          <use href="#jdShape" clip-rule="evenodd" />
+        </clipPath>
+
+        <!-- Realistic red water gradients -->
+        <linearGradient id="waterBackGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#b51621" stop-opacity="0.94" />
+          <stop offset="45%" stop-color="#800c14" stop-opacity="0.96" />
+          <stop offset="100%" stop-color="#4f060b" stop-opacity="0.98" />
+        </linearGradient>
+
+        <linearGradient id="waterFrontGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ff525d" stop-opacity="0.96" />
+          <stop offset="10%" stop-color="#ea2431" stop-opacity="0.94" />
+          <stop offset="48%" stop-color="#c91b25" stop-opacity="0.96" />
+          <stop offset="82%" stop-color="#9c1019" stop-opacity="0.98" />
+          <stop offset="100%" stop-color="#700910" stop-opacity="0.99" />
+        </linearGradient>
+
+        <!-- Cylindrical liquid volume shading across glass channels -->
+        <linearGradient id="liquidDepthSheen" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
+          <stop offset="22%" stop-color="#ff6b74" stop-opacity="0.1" />
+          <stop offset="52%" stop-color="#5c060c" stop-opacity="0.12" />
+          <stop offset="82%" stop-color="#ffffff" stop-opacity="0.12" />
+          <stop offset="100%" stop-color="#3d0307" stop-opacity="0.16" />
+        </linearGradient>
+
+        <!-- Glassy rising bubble gradient -->
+        <radialGradient id="bubbleGrad" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+          <stop offset="38%" stop-color="#ffc9ce" stop-opacity="0.38" />
+          <stop offset="78%" stop-color="#ff7a84" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#ffe0e3" stop-opacity="0.72" />
+        </radialGradient>
+
+        <!-- Clear glass body tint + front diagonal reflection -->
+        <linearGradient id="glassTint" x1="0.1" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.13" />
+          <stop offset="35%" stop-color="#d4e4ff" stop-opacity="0.04" />
+          <stop offset="65%" stop-color="#1a0b0d" stop-opacity="0.12" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08" />
+        </linearGradient>
+
+        <linearGradient id="glassFrontGlare" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+          <stop offset="32%" stop-color="#ffffff" stop-opacity="0.06" />
+          <stop offset="48%" stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="75%" stop-color="#dbe9ff" stop-opacity="0.03" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.14" />
+        </linearGradient>
+
+        <!-- Chrome / crystal glass rim gradients -->
+        <linearGradient id="glassRimOuter" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+          <stop offset="18%" stop-color="#9cb0c9" stop-opacity="0.55" />
+          <stop offset="38%" stop-color="#1c222b" stop-opacity="0.82" />
+          <stop offset="52%" stop-color="#f5f8ff" stop-opacity="0.92" />
+          <stop offset="72%" stop-color="#3a4352" stop-opacity="0.7" />
+          <stop offset="88%" stop-color="#ffffff" stop-opacity="0.88" />
+          <stop offset="100%" stop-color="#7c8da3" stop-opacity="0.65" />
+        </linearGradient>
+
+        <linearGradient id="glassRimInner" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8" />
+          <stop offset="28%" stop-color="#282f3a" stop-opacity="0.7" />
+          <stop offset="55%" stop-color="#e8f1ff" stop-opacity="0.85" />
+          <stop offset="80%" stop-color="#1a1f28" stop-opacity="0.75" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.7" />
+        </linearGradient>
+
+        <!-- 3D Glass specular bevel filter -->
+        <filter id="glassBevel" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="blur" />
+          <feSpecularLighting in="blur" surfaceScale="5" specularConstant="1.35" specularExponent="28" lighting-color="#f4f8ff" result="spec1">
+            <fePointLight x="-80" y="-120" z="180" />
+          </feSpecularLighting>
+          <feSpecularLighting in="blur" surfaceScale="4" specularConstant="0.9" specularExponent="22" lighting-color="#ffdce0" result="spec2">
+            <fePointLight x="420" y="340" z="160" />
+          </feSpecularLighting>
+          <feComposite in="spec1" in2="SourceAlpha" operator="in" result="spec1Clip" />
+          <feComposite in="spec2" in2="SourceAlpha" operator="in" result="spec2Clip" />
+          <feBlend in="spec1Clip" in2="spec2Clip" mode="screen" result="combinedSpec" />
+        </filter>
+
+        <filter id="meniscusGlow" x="-10%" y="-80%" width="120%" height="260%">
+          <feGaussianBlur stdDeviation="2.2" />
+        </filter>
+      </defs>
+
+      <!-- 1. Back translucent glass cavity -->
+      <use href="#jdShape" fill="url(#glassTint)" fill-rule="evenodd" />
+
+      <!-- 2. Red water clipped strictly inside the hollow JD glass -->
+      <g clip-path="url(#jdClip)">
+        <g class="loader-water-level">
+          <!-- Back wave (far meniscus for 3D depth) -->
+          <path class="loader-wave loader-wave-back"
+            d="M -340 20 Q -297.5 10 -255 20 T -170 20 T -85 20 T 0 20 T 85 20 T 170 20 T 255 20 T 340 20 T 425 20 T 510 20 T 595 20 T 680 20 L 680 300 L -340 300 Z"
+            fill="url(#waterBackGrad)" />
+
+          <!-- Front wave (main ruby liquid body) -->
+          <path class="loader-wave loader-wave-front"
+            d="M -340 22 Q -297.5 32 -255 22 T -170 22 T -85 22 T 0 22 T 85 22 T 170 22 T 255 22 T 340 22 T 425 22 T 510 22 T 595 22 T 680 22 L 680 300 L -340 300 Z"
+            fill="url(#waterFrontGrad)" />
+
+          <!-- Subsurface crimson glow & bright meniscus rim along wave crest -->
+          <path class="loader-wave loader-wave-front"
+            d="M -340 22 Q -297.5 32 -255 22 T -170 22 T -85 22 T 0 22 T 85 22 T 170 22 T 255 22 T 340 22 T 425 22 T 510 22 T 595 22 T 680 22"
+            fill="none" stroke="#ff6670" stroke-width="5" opacity="0.55" filter="url(#meniscusGlow)" />
+          <path class="loader-wave loader-wave-front"
+            d="M -340 22 Q -297.5 32 -255 22 T -170 22 T -85 22 T 0 22 T 85 22 T 170 22 T 255 22 T 340 22 T 425 22 T 510 22 T 595 22 T 680 22"
+            fill="none" stroke="rgba(255, 224, 228, 0.85)" stroke-width="1.6" />
+
+          <!-- Rising micro-bubbles inside the red water -->
+          <g class="loader-bubbles" fill="url(#bubbleGrad)" stroke="rgba(255, 225, 228, 0.78)" stroke-width="0.65">
+            <circle class="loader-bubble b1" cx="44" cy="82" r="3.4" />
+            <circle class="loader-bubble b2" cx="62" cy="64" r="2.4" />
+            <circle class="loader-bubble b3" cx="90" cy="70" r="4.0" />
+            <circle class="loader-bubble b4" cx="122" cy="62" r="2.8" />
+            <circle class="loader-bubble b5" cx="138" cy="94" r="3.6" />
+            <circle class="loader-bubble b6" cx="130" cy="132" r="2.6" />
+            <circle class="loader-bubble b7" cx="144" cy="170" r="3.2" />
+            <circle class="loader-bubble b8" cx="200" cy="66" r="3.8" />
+            <circle class="loader-bubble b9" cx="212" cy="98" r="2.5" />
+            <circle class="loader-bubble b10" cx="196" cy="144" r="3.4" />
+            <circle class="loader-bubble b11" cx="210" cy="186" r="2.4" />
+            <circle class="loader-bubble b12" cx="288" cy="74" r="3.6" />
+            <circle class="loader-bubble b13" cx="298" cy="114" r="2.7" />
+            <circle class="loader-bubble b14" cx="282" cy="164" r="3.3" />
+          </g>
+        </g>
+
+        <!-- Vertical liquid cylindrical refraction shading -->
+        <use href="#jdShape" fill="url(#liquidDepthSheen)" fill-rule="evenodd" />
+      </g>
+
+      <!-- 3. Front clear glass glare & diagonal light reflection -->
+      <g clip-path="url(#jdClip)">
+        <polygon points="-10,18 220,-20 130,275 -40,245" fill="url(#glassFrontGlare)" />
+      </g>
+
+      <!-- 4. Thick refractive glass walls & crystal specular bevels -->
+      <use href="#jdShape" fill="none" stroke="rgba(8, 10, 14, 0.88)" stroke-width="10" stroke-linejoin="round" />
+      <use href="#jdShape" fill="none" stroke="url(#glassRimOuter)" stroke-width="7.5" stroke-linejoin="round" />
+      <use href="#jdShape" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linejoin="round" filter="url(#glassBevel)" />
+      <use href="#jdShape" fill="none" stroke="rgba(10, 12, 16, 0.65)" stroke-width="3.2" stroke-linejoin="round" />
+      <use href="#jdShape" fill="none" stroke="url(#glassRimInner)" stroke-width="1.5" stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <div class="loader-bottom">
+    <div class="loader-meta">
+      <span class="loader-label">LOADING PORTFOLIO</span>
+      <span class="loader-timecode" id="loaderTime">00:00:00:00</span>
+    </div>
+    <div class="loader-track">
+      <span class="loader-fill"></span>
+      <span class="loader-playhead"></span>
+    </div>
+  </div>
+
+  <!-- Dark water plunge transition layer + rising bubbles -->
+  <div class="loader-plunge" aria-hidden="true">
+    <svg class="loader-plunge-wave" viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <path d="M0 70 Q180 12 360 70 T720 70 T1080 70 T1440 70 L1440 160 L0 160 Z" />
+    </svg>
+    <div class="loader-plunge-depth"></div>
+  </div>
+  <canvas class="loader-bubbles-fx" id="loaderPlungeBubbles" aria-hidden="true"></canvas>
+</div>
+
 <canvas id="ripple"></canvas>
 
 <nav class="nav">

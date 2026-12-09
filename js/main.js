@@ -675,3 +675,292 @@ if (!reduceMotionQuery.matches && 'IntersectionObserver' in window) {
       });
   });
 }
+
+// ===== Loading screen =====
+const loaderEl = document.getElementById('loader');
+const loaderTimeEl = document.getElementById('loaderTime');
+const loaderRainCanvas = document.getElementById('loaderRain');
+const loaderBubblesCanvas = document.getElementById('loaderPlungeBubbles');
+
+if (loaderEl && loaderTimeEl && !reduceMotionQuery.matches) {
+  const MIN_MS = 1650;              // sakto lang ang bilis na may smooth ease-out
+  const TIMELINE_FRAMES = 60;       // 60 frames sa 30fps = 2 segundo sa timecode
+  const root = document.documentElement;
+
+  let pageLoaded = document.readyState === 'complete';
+  let startTime = null;
+  let shownP = 0;
+  let loaderActive = true;
+
+  // Raindrop water-ripple background habang naglo-load
+  let stopRain = () => {};
+  let splashRain = () => {};
+  if (loaderRainCanvas) {
+    const rCtx = loaderRainCanvas.getContext('2d');
+    const RAIN_SCALE = 3;
+    const RAIN_DAMP = 0.972;
+    let rw = 0;
+    let rh = 0;
+    let rCur, rPrev, rImg;
+    let nextDropAt = 0;
+    let rainRaf = 0;
+
+    function resizeRain() {
+      rw = Math.max(4, Math.ceil(window.innerWidth / RAIN_SCALE));
+      rh = Math.max(4, Math.ceil(window.innerHeight / RAIN_SCALE));
+      loaderRainCanvas.width = rw;
+      loaderRainCanvas.height = rh;
+      rCur = new Float32Array(rw * rh);
+      rPrev = new Float32Array(rw * rh);
+      rImg = rCtx.createImageData(rw, rh);
+    }
+
+    function dropRain(x, y, strength, radius = 3) {
+      const cx = Math.floor(x / RAIN_SCALE);
+      const cy = Math.floor(y / RAIN_SCALE);
+      for (let j = -radius; j <= radius; j++) {
+        for (let i = -radius; i <= radius; i++) {
+          const px = cx + i;
+          const py = cy + j;
+          const d2 = i * i + j * j;
+          if (px > 0 && px < rw - 1 && py > 0 && py < rh - 1 && d2 <= radius * radius) {
+            const falloff = 1 - Math.sqrt(d2) / (radius + 0.5);
+            rPrev[py * rw + px] += strength * falloff;
+          }
+        }
+      }
+    }
+
+    function stepRain() {
+      for (let y = 1; y < rh - 1; y++) {
+        for (let x = 1; x < rw - 1; x++) {
+          const i = y * rw + x;
+          rCur[i] = ((rPrev[i - 1] + rPrev[i + 1] + rPrev[i - rw] + rPrev[i + rw]) * 0.5 - rCur[i]) * RAIN_DAMP;
+        }
+      }
+      [rPrev, rCur] = [rCur, rPrev];
+    }
+
+    function renderRain() {
+      const d = rImg.data;
+      for (let y = 1; y < rh - 1; y++) {
+        for (let x = 1; x < rw - 1; x++) {
+          const i = y * rw + x;
+          const slope = (rPrev[i - 1] - rPrev[i + 1]) + (rPrev[i - rw] - rPrev[i + rw]);
+          const pos = Math.max(0, slope);
+          const a = Math.min(185, pos * 0.95);
+          const glint = Math.min(1, pos / 160);
+          const p = i * 4;
+          d[p] = 195 + Math.round(glint * 50);
+          d[p + 1] = 32 + Math.round(glint * 95);
+          d[p + 2] = 40 + Math.round(glint * 95);
+          d[p + 3] = a;
+        }
+      }
+      rCtx.putImageData(rImg, 0, 0);
+    }
+
+    function seedInitialDrops() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const seeds = [
+        [vw * 0.22, vh * 0.28, 175, 3, 14],
+        [vw * 0.76, vh * 0.34, 155, 3, 9],
+        [vw * 0.35, vh * 0.72, 165, 3, 5],
+        [vw * 0.68, vh * 0.78, 145, 2, 2]
+      ];
+      let stepIdx = 0;
+      for (let s = 16; s >= 1; s--) {
+        seeds.forEach(([sx, sy, st, rad, atStep]) => {
+          if (atStep === s) dropRain(sx, sy, st, rad);
+        });
+        stepRain();
+        stepIdx++;
+      }
+      if (stepIdx > 0) renderRain();
+    }
+
+    function rainLoop(now) {
+      if (!loaderActive) return;
+      if (now >= nextDropAt) {
+        const x = Math.random() * window.innerWidth;
+        const y = Math.random() * window.innerHeight;
+        const rad = Math.random() < 0.35 ? 2 : 3;
+        const strength = 115 + Math.random() * 95;
+        dropRain(x, y, strength, rad);
+        nextDropAt = now + 170 + Math.random() * 210;
+      }
+      stepRain();
+      renderRain();
+      rainRaf = requestAnimationFrame(rainLoop);
+    }
+
+    const onRainMove = (e) => {
+      if (!loaderActive) return;
+      const speed = Math.min(26, Math.hypot(e.movementX || 0, e.movementY || 0));
+      if (speed > 2) dropRain(e.clientX, e.clientY, speed * 5, 3);
+    };
+
+    window.addEventListener('resize', resizeRain);
+    window.addEventListener('mousemove', onRainMove);
+    resizeRain();
+    seedInitialDrops();
+    rainRaf = requestAnimationFrame(rainLoop);
+
+    splashRain = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      dropRain(vw * 0.5, vh * 0.55, 360, 6);
+      dropRain(vw * 0.44, vh * 0.62, 220, 4);
+      dropRain(vw * 0.57, vh * 0.6, 220, 4);
+    };
+
+    stopRain = () => {
+      loaderActive = false;
+      cancelAnimationFrame(rainRaf);
+      window.removeEventListener('resize', resizeRain);
+      window.removeEventListener('mousemove', onRainMove);
+    };
+  }
+
+  // Underwater bubbles para sa plunge transition ("parang nahulog sa madilim na tubig")
+  let startPlungeBubbles = () => () => {};
+  if (loaderBubblesCanvas) {
+    const bCtx = loaderBubblesCanvas.getContext('2d');
+    let bubbleRaf = 0;
+
+    startPlungeBubbles = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      loaderBubblesCanvas.width = Math.floor(vw * dpr);
+      loaderBubblesCanvas.height = Math.floor(vh * dpr);
+      bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const bubbles = Array.from({ length: 54 }, (_, i) => {
+        const isLarge = i < 12;
+        const r = isLarge ? 7 + Math.random() * 11 : 2 + Math.random() * 5.5;
+        return {
+          x: vw * (0.1 + Math.random() * 0.8),
+          y: vh * (0.45 + Math.random() * 0.72),
+          r,
+          vy: -(3.2 + Math.random() * 5.2 + (isLarge ? 1.8 : 0)),
+          wobbleAmp: 0.4 + Math.random() * 1.4,
+          wobbleFreq: 0.004 + Math.random() * 0.006,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.35 + Math.random() * 0.48
+        };
+      });
+
+      let running = true;
+      let prevTime = performance.now();
+
+      function drawBubbles(now) {
+        if (!running) return;
+        const dt = Math.min(32, now - prevTime) / 16.67;
+        prevTime = now;
+
+        bCtx.clearRect(0, 0, vw, vh);
+        for (const b of bubbles) {
+          b.y += b.vy * dt;
+          b.vy *= Math.pow(0.988, dt);     // bahagyang bumabagal dahil sa water drag
+          b.vy -= 0.04 * dt;               // patuloy na umaangat ang bubbles
+          const x = b.x + Math.sin(now * b.wobbleFreq + b.phase) * b.wobbleAmp * 12;
+
+          if (b.y + b.r < -20) continue;
+
+          bCtx.save();
+          bCtx.globalAlpha = b.alpha;
+
+          // translucent dark-crimson bubble body
+          const grad = bCtx.createRadialGradient(
+            x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.1,
+            x, b.y, b.r
+          );
+          grad.addColorStop(0, 'rgba(255, 235, 238, 0.38)');
+          grad.addColorStop(0.55, 'rgba(179, 38, 45, 0.12)');
+          grad.addColorStop(1, 'rgba(255, 195, 200, 0.45)');
+
+          bCtx.beginPath();
+          bCtx.arc(x, b.y, b.r, 0, Math.PI * 2);
+          bCtx.fillStyle = grad;
+          bCtx.fill();
+
+          bCtx.lineWidth = Math.max(0.8, b.r * 0.11);
+          bCtx.strokeStyle = 'rgba(255, 220, 224, 0.65)';
+          bCtx.stroke();
+
+          // crisp specular highlight dot
+          bCtx.beginPath();
+          bCtx.arc(x - b.r * 0.32, b.y - b.r * 0.32, Math.max(1, b.r * 0.22), 0, Math.PI * 2);
+          bCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          bCtx.fill();
+          bCtx.restore();
+        }
+
+        bubbleRaf = requestAnimationFrame(drawBubbles);
+      }
+
+      bubbleRaf = requestAnimationFrame(drawBubbles);
+      return () => {
+        running = false;
+        cancelAnimationFrame(bubbleRaf);
+      };
+    };
+  }
+
+  root.classList.add('is-loading');                          // i-lock ang scroll
+  window.addEventListener('load', () => { pageLoaded = true; });
+  setTimeout(() => { pageLoaded = true; }, 5000);            // kung may mabagal na file, huwag maghintay nang walang hanggan
+
+  const pad = (n) => String(n).padStart(2, '0');
+  function timecode(p) {
+    const frames = Math.round(p * TIMELINE_FRAMES);
+    return '00:00:' + pad(Math.floor(frames / 30)) + ':' + pad(frames % 30);
+  }
+
+  function finishLoader() {
+    loaderEl.classList.add('plunge');                        // parang nahulog sa madilim na tubig habang unti-unting sumisilip ang page
+    splashRain();
+    const stopPlungeBubbles = startPlungeBubbles();
+
+    // mag-iwan ng banayad na ripple sa main background habang nagmi-mix fade
+    if (enabled && !pausedForWarp) {
+      drop(window.innerWidth * 0.5, window.innerHeight * 0.5, 220);
+      drop(window.innerWidth * 0.42, window.innerHeight * 0.58, 140);
+      drop(window.innerWidth * 0.58, window.innerHeight * 0.54, 140);
+    }
+
+    setTimeout(() => {
+      loaderEl.classList.add('done');                        // tuluyang lilinaw papasok sa portfolio
+      setTimeout(() => {
+        stopRain();
+        stopPlungeBubbles();
+        loaderEl.remove();
+        root.classList.remove('is-loading');                 // i-unlock ang scroll
+      }, 400);
+    }, 280);
+  }
+
+  function loaderFrame(now) {
+    if (startTime === null) startTime = now;
+    const t = Math.min((now - startTime) / MIN_MS, 1);
+
+    // smooth ease-out na hindi minamadali ang simula
+    let target = 1 - Math.pow(1 - t, 1.8);
+
+    // hihinto sa 90% hanggang hindi pa tapos mag-load ang page
+    if (!pageLoaded) target = Math.min(target, 0.9);
+
+    shownP = Math.max(shownP, target);                       // hindi umaatras
+    loaderEl.style.setProperty('--p', shownP.toFixed(4));    // ito ang nagpapagalaw ng playhead at ng likido
+    loaderTimeEl.textContent = timecode(shownP);
+
+    if (shownP >= 1) {
+      setTimeout(finishLoader, 150);                         // sandaling nakapuno ang JD bago lumubog sa tubig
+      return;
+    }
+    requestAnimationFrame(loaderFrame);
+  }
+  requestAnimationFrame(loaderFrame);
+}
