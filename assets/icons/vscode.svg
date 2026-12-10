@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="54" fill="#101a26"/>
+  <g transform="translate(36 36) scale(7.667)">
+    <!-- Official VS Code ribbon geometry on 24x24 grid -->
+    <path d="M17.5 1.1L7.3 10.4 3.1 7.2 1.2 8.2v7.6l1.9 1 4.2-3.2 10.2 9.3 4.8-2.3V3.4L17.5 1.1z" fill="#0065a9"/>
+    <path d="M17.5 1.1l4.8 2.3v17.2l-4.8 2.3V1.1z" fill="#1f9cf0"/>
+    <path d="M17.5 1.1L7.3 10.4 1.2 15.8l1.9 1 14.4-10.7V1.1z" fill="#007acc"/>
+    <path d="M17.5 22.9L7.3 13.6 1.2 8.2l1.9-1 14.4 10.7v5z" fill="#29a9f8"/>
+    <path d="M17.5 6.1L11.2 12l6.3 5.9V6.1z" fill="#101a26"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="gptBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#19b88f"/>
+      <stop offset="100%" stop-color="#0e8a6b"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="54" fill="url(#gptBg)"/>
+  <!-- Mathematically symmetric 6-petal OpenAI knot -->
+  <g transform="translate(128 128)" fill="none" stroke="#ffffff" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="petal">
+      <path d="M -25 -22 L -25 -54 A 27 27 0 0 1 22 -70 L 42 -58"/>
+      <path d="M -25 -22 L 15 -45"/>
+    </g>
+    <use href="#petal" transform="rotate(60)"/>
+    <use href="#petal" transform="rotate(120)"/>
+    <use href="#petal" transform="rotate(180)"/>
+    <use href="#petal" transform="rotate(240)"/>
+    <use href="#petal" transform="rotate(300)"/>
+  </g>
+</svg>
