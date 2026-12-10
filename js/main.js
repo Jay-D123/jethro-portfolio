@@ -362,6 +362,13 @@ const webGalleries = [
     { src: 'assets/webprojects/capstone/mobile-3-inventory.png',      caption: 'Inventory List (mobile)' },
     { src: 'assets/webprojects/capstone/mobile-4-transfer.png',       caption: 'Transfer Inventory (mobile)' },
   ],
+
+  [
+    { src: 'assets/webprojects/diwa/diwa-1-notes.png',     caption: 'Notes & Labels Board' },
+    { src: 'assets/webprojects/diwa/diwa-2-checklist.png', caption: 'Interactive Checklist Modal' },
+    { src: 'assets/webprojects/diwa/diwa-3-reminders.png', caption: 'Reminders' },
+    { src: 'assets/webprojects/diwa/diwa-4-calendar.png',  caption: 'Calendar & Holidays' },
+  ],
 ];
 
 const gallery = document.getElementById('galleryModal');
