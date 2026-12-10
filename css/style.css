@@ -365,13 +365,14 @@ body {
 }
 .arrow:hover { background: var(--red); color: var(--cream); }
 
-/* ===== About + Tools ===== */
+/* ===== About ===== */
 .about {
   display: grid;
-  grid-template-columns: 300px 1fr 1.1fr;
-  gap: 48px;
+  grid-template-columns: 340px minmax(0, 620px);
+  justify-content: center;
+  gap: 64px;
   align-items: center;
-  padding: 80px 6vw 0;
+  padding: 72px 6vw 0;
   border-top: 1px solid rgba(179, 38, 45, 0.2);
   overflow: hidden;
 }
@@ -385,9 +386,9 @@ body {
 .about-circle {
   position: absolute;
   left: 50%;
-  top: 30px;
+  top: 28px;
   transform: translateX(-50%);
-  width: 280px;
+  width: 300px;
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, #a31f28 0%, #5e1017 100%);
@@ -405,13 +406,12 @@ body {
   mask-image: linear-gradient(to bottom, black 85%, transparent);
 }
 
-.about-text,
-.about-tools {
-  padding-bottom: 80px;
+.about-text {
+  padding: 40px 0 72px;
 }
 
 .about-text .section-title,
-.about-tools .section-title {
+.tools-section .section-title {
   font-size: 48px;
 }
 
@@ -422,12 +422,28 @@ body {
   margin-bottom: 14px;
 }
 
-/* tools */
+/* ===== Tools & Skills ===== */
+.tools-section {
+  padding: 80px 6vw;
+  border-top: 1px solid rgba(179, 38, 45, 0.2);
+}
+
 .tool-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 12px;
-  margin: 22px 0 8px;
+  margin: 28px 0 32px;
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.65fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.skills-group .skill-label {
+  margin-top: 0;
 }
 
 .tool {
@@ -556,6 +572,11 @@ body {
 }
 
 /* ===== Responsive: tablet at phone ===== */
+@media (max-width: 1100px) {
+  .tool-grid { grid-template-columns: repeat(4, 1fr); }
+  .skills-grid { grid-template-columns: 1fr; gap: 24px; }
+}
+
 @media (max-width: 900px) {
 
   /* nav: logo at toggle sa taas, links sa ilalim */
@@ -597,8 +618,8 @@ body {
   .about { padding-top: 60px; }
   .about-photo { height: 380px; }
   .about-circle { width: 240px; }
-  .about-text,
-  .about-tools { padding-bottom: 40px; }
+  .about-text { padding: 0 0 48px; }
+  .tools-section { padding: 60px 6vw; }
 
   .service-grid { grid-template-columns: repeat(2, 1fr); }
 
@@ -609,16 +630,17 @@ body {
   .step::after { display: none; }
 
   .work-grid { grid-template-columns: 1fr; }
-  .tool-grid { grid-template-columns: repeat(2, 1fr); }
+  .tool-grid { grid-template-columns: repeat(3, 1fr); }
 
   .contact { flex-direction: column; align-items: flex-start; }
 
   .section-title { font-size: 40px; }
   .about-text .section-title,
-  .about-tools .section-title { font-size: 36px; }
+  .tools-section .section-title { font-size: 36px; }
 }
 
 @media (max-width: 600px) {
+  .tool-grid { grid-template-columns: repeat(2, 1fr); }
   .footer { flex-direction: column; gap: 8px; text-align: center; }
   .qr { width: 130px; }
 }
