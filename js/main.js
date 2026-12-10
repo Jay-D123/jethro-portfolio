@@ -369,6 +369,12 @@ const webGalleries = [
     { src: 'assets/webprojects/diwa/diwa-3-reminders.png', caption: 'Reminders' },
     { src: 'assets/webprojects/diwa/diwa-4-calendar.png',  caption: 'Calendar & Holidays' },
   ],
+
+  [
+    { src: 'assets/webprojects/banking/banking-1-accounts.png', caption: 'Accounts & Balance Inquiry' },
+    { src: 'assets/webprojects/banking/banking-2-transfer.png', caption: 'Deposit, Withdraw & Transfer' },
+    { src: 'assets/webprojects/banking/banking-3-history.png',  caption: 'Transaction History & Rotational Logs' },
+  ],
 ];
 
 const gallery = document.getElementById('galleryModal');
@@ -499,13 +505,26 @@ if (heroEl && heroPhoto && heroCircle && canParallax) {
 if ('scrollRestoration' in history) {
   history.scrollRestoration = 'manual';
 }
-if (!window.location.hash || window.location.hash === '#home') {
-  window.scrollTo(0, 0);
+function forceTopIfNoSectionHash() {
+  if (!window.location.hash || window.location.hash === '#home') {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }
 }
+forceTopIfNoSectionHash();
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted || document.documentElement.classList.contains('is-loading')) {
+    forceTopIfNoSectionHash();
+  }
+});
 
 const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const warpEl = document.querySelector('.warp');
 let loaderRevealed = !document.getElementById('loader') || reduceMotionQuery.matches;
+if (loaderRevealed) {
+  document.documentElement.classList.remove('is-loading');
+}
 const pendingReveals = new Set();
 const pendingSlides = new Set();
 let heroInView = false;
@@ -514,9 +533,7 @@ let triggerHeroReveal = () => {};
 function revealAfterLoader() {
   if (loaderRevealed) return;
   loaderRevealed = true;
-  if (!window.location.hash || window.location.hash === '#home') {
-    window.scrollTo(0, 0);
-  }
+  forceTopIfNoSectionHash();
   triggerHeroReveal();
   pendingReveals.forEach((el) => el.classList.add('in'));
   pendingReveals.clear();
@@ -961,14 +978,10 @@ if (loaderEl && loaderTimeEl && !reduceMotionQuery.matches) {
   }
 
   root.classList.add('is-loading');                          // i-lock ang scroll
-  if (!window.location.hash || window.location.hash === '#home') {
-    window.scrollTo(0, 0);
-  }
+  forceTopIfNoSectionHash();
   window.addEventListener('load', () => {
     pageLoaded = true;
-    if (!window.location.hash || window.location.hash === '#home') {
-      window.scrollTo(0, 0);
-    }
+    forceTopIfNoSectionHash();
   });
   setTimeout(() => { pageLoaded = true; }, 5000);            // kung may mabagal na file, huwag maghintay nang walang hanggan
 
@@ -979,9 +992,7 @@ if (loaderEl && loaderTimeEl && !reduceMotionQuery.matches) {
   }
 
   function finishLoader() {
-    if (!window.location.hash || window.location.hash === '#home') {
-      window.scrollTo(0, 0);
-    }
+    forceTopIfNoSectionHash();
     loaderEl.classList.add('plunge');                        // parang nahulog sa madilim na tubig habang unti-unting sumisilip ang page
     splashRain();
     const stopPlungeBubbles = startPlungeBubbles();
@@ -1001,9 +1012,9 @@ if (loaderEl && loaderTimeEl && !reduceMotionQuery.matches) {
         stopPlungeBubbles();
         loaderEl.remove();
         root.classList.remove('is-loading');                 // i-unlock ang scroll
-        if (!window.location.hash || window.location.hash === '#home') {
-          window.scrollTo(0, 0);
-        }
+        forceTopIfNoSectionHash();
+        requestAnimationFrame(forceTopIfNoSectionHash);
+        setTimeout(forceTopIfNoSectionHash, 60);
       }, 400);
     }, 280);
   }

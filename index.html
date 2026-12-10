@@ -20,8 +20,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=3">
-  <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
+  <link rel="stylesheet" href="css/style.css?v=4">
+  <script>
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (!window.location.hash || window.location.hash === '#home') {
+      window.scrollTo(0, 0);
+    }
+    if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('is-loading');
+    }
+  </script>
 </head>
 <body>
 
@@ -792,6 +800,32 @@
           </div>
         </article>
 
+        <article class="wp-card">
+          <button class="wp-preview" type="button" aria-label="View screenshots">
+            <img src="assets/webprojects/banking/banking-preview.png" alt="Banking Management System Green and Ivory UI screens">
+            <span class="wp-count">3 screenshots</span>
+          </button>
+
+          <div class="wp-body">
+            <h4 class="wp-title">Banking Management System (TESDA Java Activity)</h4>
+            <p>Java Programming final requirement</p>
+
+            <p class="wp-label">PROBLEM</p>
+            <p>Handling account creation, balance checks, deposits, withdrawals, transfers, and daily audit logs manually is error-prone without atomic transactions and structured logging.</p>
+
+            <p class="wp-label">SOLUTION</p>
+            <p>A layered Java 17 + JDBC + MySQL banking system using the DAO and service patterns with atomic fund transfers, mini statements, and a custom date-rotating file logger, showcased with a clean Green &amp; Ivory web interface.</p>
+
+            <div class="chips">
+              <span class="chip">Java 17</span>
+              <span class="chip">JDBC</span>
+              <span class="chip">MySQL</span>
+              <span class="chip">Maven</span>
+              <span class="chip">HTML &amp; CSS UI</span>
+            </div>
+          </div>
+        </article>
+
       </div>
 
       <button class="car-btn wp-next" type="button" aria-label="Next project">›</button>
@@ -818,6 +852,6 @@
   <button class="car-btn gal-next" type="button" aria-label="Next screenshot">›</button>
 </div>
 
-<script src="js/main.js?v=2"></script>
+<script src="js/main.js?v=3"></script>
 </body>
 </html>

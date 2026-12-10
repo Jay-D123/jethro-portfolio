@@ -1529,5 +1529,11 @@ button.arrow { background: none; cursor: pointer; font: inherit; }
 /* hindi makaka-scroll habang nagloload (may nakareserbang espasyo para sa scrollbar, para hindi tumalon ang layout) */
 html.is-loading {
   overflow: hidden;
+  overscroll-behavior: none;
   scrollbar-gutter: stable;
+}
+html.is-loading body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
 }
