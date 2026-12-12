@@ -104,7 +104,7 @@ window.addEventListener('resize', resize);
 resize();
 loop();
 
-// ===== Carousels: video popup at poster popup =====
+// ===== 3D Curved Carousels (hold+slide / drag rotation) =====
 function initCarousel(modalId, openSelector, options = {}) {
   const modal = document.getElementById(modalId);
   if (!modal) return;
@@ -115,48 +115,113 @@ function initCarousel(modalId, openSelector, options = {}) {
   const prevBtn = modal.querySelector('.car-prev');
   const nextBtn = modal.querySelector('.car-next');
   const videos = modal.querySelectorAll('video');
+  const n = slides.length;
 
-  let current = Math.floor((slides.length - 1) / 2);   // gitna ang unang makikita
+  let current = Math.floor((n - 1) / 2);
+  let virtual = current;
+  let target = current;
+  let rafId = null;
+
+  let dragging = false;
+  let didDrag = false;
+  let suppressContextMenu = false;
+  let dragStartX = 0;
+  let dragLastX = 0;
+  let dragStartTarget = 0;
+  let dragVelocity = 0;
 
   function pauseAll(except) {
     videos.forEach((v) => { if (v !== except) v.pause(); });
   }
 
-  // layo ng bawat slide mula sa gitna, paikot (walang dulo)
-  function wrapOffset(i) {
-    const n = slides.length;
-    let o = i - current;
+  function wrapIndex(idx) {
+    return ((idx % n) + n) % n;
+  }
+
+  // shortest floating offset on the ring around `center`
+  function wrapOffsetFloat(i, center = virtual) {
+    let o = ((i - center) % n + n) % n;
     if (o > n / 2) o -= n;
-    if (o < -n / 2) o += n;
     return o;
   }
 
-  function renderCarousel() {
-    slides.forEach((slide, i) => {
-      const offset = wrapOffset(i);
-      const abs = Math.abs(offset);
-      slide.style.setProperty('--o', offset);
-      slide.style.setProperty('--abs', abs);
-      slide.style.zIndex = 10 - abs;
-      slide.classList.toggle('hidden', abs > 2);
-    });
-
+  function updateDots(activeIdx) {
     dotsBox.querySelectorAll('.dot').forEach((dot, i) => {
-      dot.classList.toggle('active', i === current);
+      dot.classList.toggle('active', i === activeIdx);
     });
   }
 
-  function go(index) {
-    const n = slides.length;
-    current = ((index % n) + n) % n;   // paikot: pagkatapos ng huli, balik sa una
-    pauseAll();
+  function renderCarousel() {
+    const stageW = stage.clientWidth || 640;
+    const slideW = slides[0] ? slides[0].offsetWidth || 200 : 200;
+    const angleStepDeg = 35;
+    const desiredRadius = (slideW * 0.9) / Math.sin((angleStepDeg * Math.PI) / 180);
+    const radius = Math.min(desiredRadius, Math.max(175, stageW * 0.56));
+
+    slides.forEach((slide, i) => {
+      const offset = wrapOffsetFloat(i, virtual);
+      const abs = Math.abs(offset);
+      const rad = offset * ((angleStepDeg * Math.PI) / 180);
+      const tx = Math.sin(rad) * radius;
+      const tz = (Math.cos(rad) - 1) * radius * 0.85;
+      const rotY = offset * angleStepDeg;
+      const scale = Math.max(0.7, 1 - abs * 0.09);
+      const brightness = Math.max(0.32, 1 - abs * 0.25);
+      const opacity = abs > 2.25 ? 0 : Math.max(0, 1 - Math.max(0, abs - 1.35) * 1.1);
+
+      slide.style.transform =
+        `translate3d(calc(-50% + ${tx.toFixed(1)}px), 0, ${tz.toFixed(1)}px) ` +
+        `rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+      slide.style.filter = `brightness(${brightness.toFixed(2)})`;
+      slide.style.opacity = opacity.toFixed(3);
+      slide.style.zIndex = String(Math.round(100 - abs * 20));
+      slide.classList.toggle('hidden', abs > 2.25);
+    });
+
+    updateDots(wrapIndex(Math.round(virtual)));
+  }
+
+  function animate() {
+    const diff = target - virtual;
+    if (Math.abs(diff) < 0.002 && !dragging) {
+      virtual = target;
+      renderCarousel();
+      rafId = null;
+      return;
+    }
+    virtual += diff * (dragging ? 0.35 : 0.16);
     renderCarousel();
+    rafId = requestAnimationFrame(animate);
+  }
+
+  function wake() {
+    if (!rafId) rafId = requestAnimationFrame(animate);
+  }
+
+  function setTarget(nextTarget) {
+    target = nextTarget;
+    const nextCurrent = wrapIndex(Math.round(target));
+    if (nextCurrent !== current) {
+      current = nextCurrent;
+      pauseAll();
+    }
+    wake();
+  }
+
+  function goToIndex(index) {
+    const step = wrapOffsetFloat(index, Math.round(target));
+    setTarget(Math.round(target) + step);
+  }
+
+  function stepBy(delta) {
+    setTarget(Math.round(target) + delta);
   }
 
   function openModal() {
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => renderCarousel());
   }
 
   function closeModal() {
@@ -167,7 +232,6 @@ function initCarousel(modalId, openSelector, options = {}) {
     document.body.style.overflow = '';
   }
 
-  // buksan at isara
   document.querySelectorAll(openSelector).forEach((el) => {
     el.addEventListener('click', openModal);
   });
@@ -175,24 +239,25 @@ function initCarousel(modalId, openSelector, options = {}) {
     el.addEventListener('click', closeModal);
   });
 
-  // dots (isa bawat slide)
   slides.forEach((_, i) => {
     const dot = document.createElement('button');
     dot.className = 'dot';
     dot.setAttribute('aria-label', 'Item ' + (i + 1));
-    dot.addEventListener('click', () => go(i));
+    dot.addEventListener('click', () => goToIndex(i));
     dotsBox.appendChild(dot);
   });
 
-  // click sa slide: kung nasa gilid, dalhin sa gitna.
-  // kung nasa gitna: play/pause (video) o palakihin (poster)
   slides.forEach((slide, i) => {
     const video = slide.querySelector('video');
     const playBtn = slide.querySelector('.play-btn');
 
     slide.addEventListener('click', () => {
+      if (didDrag) {
+        didDrag = false;
+        return;
+      }
       if (i !== current) {
-        go(i);
+        goToIndex(i);
         return;
       }
       if (video) {
@@ -217,29 +282,64 @@ function initCarousel(modalId, openSelector, options = {}) {
     }
   });
 
-  // arrows, keyboard, at swipe
-  prevBtn.addEventListener('click', () => go(current - 1));
-  nextBtn.addEventListener('click', () => go(current + 1));
+  prevBtn.addEventListener('click', () => stepBy(-1));
+  nextBtn.addEventListener('click', () => stepBy(1));
 
   window.addEventListener('keydown', (e) => {
     if (!modal.classList.contains('open')) return;
     if (e.key === 'Escape') {
-      if (options.onEscape && options.onEscape()) return;   // isara muna ang zoom
+      if (options.onEscape && options.onEscape()) return;
       closeModal();
     }
-    if (e.key === 'ArrowLeft') go(current - 1);
-    if (e.key === 'ArrowRight') go(current + 1);
+    if (e.key === 'ArrowLeft') stepBy(-1);
+    if (e.key === 'ArrowRight') stepBy(1);
   });
 
-  let startX = null;
-  stage.addEventListener('touchstart', (e) => {
-    startX = e.touches[0].clientX;
-  }, { passive: true });
-  stage.addEventListener('touchend', (e) => {
-    if (startX === null) return;
-    const dx = e.changedTouches[0].clientX - startX;
-    if (Math.abs(dx) > 40) go(current + (dx < 0 ? 1 : -1));
-    startX = null;
+  // Hold + slide rotation (left-drag, right-drag, and touch swipe)
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
+    dragging = true;
+    didDrag = false;
+    suppressContextMenu = e.button === 2;
+    dragStartX = e.clientX;
+    dragLastX = e.clientX;
+    dragStartTarget = target;
+    dragVelocity = 0;
+    stage.classList.add('is-dragging');
+  });
+
+  stage.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dxTotal = e.clientX - dragStartX;
+    if (!didDrag && Math.abs(dxTotal) > 8) {
+      didDrag = true;
+      if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
+    }
+    dragVelocity = e.clientX - dragLastX;
+    dragLastX = e.clientX;
+    setTarget(dragStartTarget - dxTotal / 145);
+  });
+
+  stage.addEventListener('contextmenu', (e) => {
+    if (suppressContextMenu || didDrag) {
+      e.preventDefault();
+      suppressContextMenu = false;
+    }
+  });
+
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    stage.classList.remove('is-dragging');
+    const flick = Math.abs(dragVelocity) > 5 ? -Math.sign(dragVelocity) * 0.55 : 0;
+    setTarget(Math.round(target + flick));
+    if (didDrag) setTimeout(() => { didDrag = false; }, 40);
+  };
+
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  window.addEventListener('resize', () => {
+    if (modal.classList.contains('open')) renderCarousel();
   });
 
   renderCarousel();
@@ -965,7 +1065,7 @@ if (!reduceMotionQuery.matches && 'IntersectionObserver' in window) {
 
   slideGroups.forEach(({ sel, base, gap }) => {
     [...document.querySelectorAll(sel)]
-      .filter((el) => !el.closest('.modal, .hero, .work-card'))   // hindi kasama ang popups at cards
+      .filter((el) => !el.closest('.modal, .hero, .work-card, .work-folder'))   // hindi kasama ang popups at cards
       .forEach((el, i) => {
         el.style.setProperty('--sd', (base + i * gap) + 'ms');
         el.classList.add('slide-r');
