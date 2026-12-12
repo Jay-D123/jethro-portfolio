@@ -832,8 +832,17 @@ if (contactForm && formStatus) {
 const toTop = document.getElementById('toTop');
 
 if (toTop) {
-  toTop.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  toTop.addEventListener('click', (e) => {
+    cancelSmoothScroll();
+    if (reduceMotionQuery.matches) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const r = toTop.getBoundingClientRect();
+    const ox = e.clientX || (r.left + r.width / 2);
+    const oy = e.clientY || (r.top + r.height / 2);
+    playWarp(ox, oy);
+    smoothScrollTo(0, WARP_MS);
   });
 }
 
