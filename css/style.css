@@ -7,6 +7,8 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+html { scroll-padding-top: 64px; }
+
 body {
   background: radial-gradient(ellipse at 75% 0%, #2a0a0d 0%, var(--bg) 60%);
   color: var(--cream);
@@ -15,28 +17,103 @@ body {
 
 /* ===== Nav ===== */
 .nav {
-  position: absolute;
+  position: fixed;
   top: 0; left: 0; right: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 22px 6vw;
-  z-index: 10;
+  padding: 16px 6vw;
+  border-bottom: 1px solid transparent;
+  z-index: 60;
+  transition: background 0.25s ease, padding 0.25s ease, border-color 0.25s ease;
+}
+.nav.scrolled {
+  background: rgba(10, 6, 6, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom-color: rgba(241, 230, 208, 0.08);
+  padding: 8px 6vw;
 }
 .logo {
   font-family: 'Anton', sans-serif;
-  font-size: 28px;
+  font-size: 26px;
+  line-height: 1;
   color: var(--red);
   text-decoration: none;
+  transition: transform 0.25s ease, text-shadow 0.25s ease, font-size 0.25s ease;
 }
-.nav-links { display: flex; gap: 44px; list-style: none; }
+.logo:hover {
+  transform: scale(1.06);
+  text-shadow: 0 0 18px rgba(179, 38, 45, 0.65);
+}
+.nav.scrolled .logo { font-size: 22px; }
+.nav-links { display: flex; align-items: center; gap: 14px; list-style: none; }
 .nav-links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
   color: var(--cream);
   font-size: 11px;
   letter-spacing: 0.2em;
   text-decoration: none;
+  overflow: hidden;
+  transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease,
+              box-shadow 0.25s ease, transform 0.2s ease;
 }
-.nav-links a:hover { color: var(--red); }
+.nav-links a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(241, 230, 208, 0.14) 50%, transparent 80%);
+  transform: translateX(-120%);
+  transition: transform 0.55s ease;
+  pointer-events: none;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--red);
+  box-shadow: 0 0 8px rgba(179, 38, 45, 0.9);
+  transform: translateX(-50%);
+  transition: width 0.25s ease;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .nav-links a:hover {
+    color: #fff;
+    background: rgba(179, 38, 45, 0.14);
+    border-color: rgba(179, 38, 45, 0.5);
+    box-shadow: 0 0 18px rgba(179, 38, 45, 0.24);
+    transform: translateY(-1px);
+  }
+  .nav-links a:hover::before {
+    transform: translateX(120%);
+  }
+  .nav-links a:hover::after {
+    width: 52%;
+  }
+}
+.nav-links a:active {
+  transform: scale(0.96);
+}
+.nav-links a.active {
+  color: #fff;
+  background: rgba(179, 38, 45, 0.16);
+  border-color: rgba(179, 38, 45, 0.45);
+  box-shadow: 0 0 14px rgba(179, 38, 45, 0.18);
+}
+.nav-links a.active::after {
+  width: 44%;
+}
 
 .ripple-toggle {
   display: flex; align-items: center; gap: 10px;
@@ -45,6 +122,12 @@ body {
   padding: 6px 12px;
   border-radius: 999px;
   cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+.ripple-toggle:hover {
+  border-color: rgba(179, 38, 45, 0.55);
+  background: rgba(179, 38, 45, 0.1);
+  box-shadow: 0 0 14px rgba(179, 38, 45, 0.2);
 }
 .ripple-toggle input { display: none; }
 .switch {
@@ -553,11 +636,18 @@ body {
 /* ===== Footer ===== */
 .footer {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 16px;
   padding: 24px 6vw;
   border-top: 1px solid rgba(179, 38, 45, 0.2);
   font-size: 12px;
   color: var(--muted);
+}
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
 }
 .footer-tag { color: var(--red); letter-spacing: 0.1em; }
 
@@ -578,14 +668,20 @@ body {
 }
 
 @media (max-width: 900px) {
+  html { scroll-padding-top: 92px; }
 
   /* nav: logo at toggle sa taas, links sa ilalim */
-  .nav { flex-wrap: wrap; row-gap: 14px; }
+  .nav { flex-wrap: wrap; row-gap: 8px; }
   .nav-links {
     order: 3;
     width: 100%;
     justify-content: space-between;
-    gap: 0;
+    gap: 4px;
+  }
+  .nav-links a {
+    padding: 5px 10px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
   }
 
   /* hero: text sa taas, photo sa ilalim */
@@ -641,7 +737,8 @@ body {
 
 @media (max-width: 600px) {
   .tool-grid { grid-template-columns: repeat(2, 1fr); }
-  .footer { flex-direction: column; gap: 8px; text-align: center; }
+  .footer { flex-direction: column; gap: 12px; text-align: center; }
+  .footer-right { justify-content: center; }
   .qr { width: 130px; }
 }
 
@@ -998,42 +1095,25 @@ button.arrow { background: none; cursor: pointer; font: inherit; }
 
 /* ===== Back to top ===== */
 .to-top {
-  position: fixed;
-  right: 24px;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   width: 44px;
   height: 44px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border: 1px solid var(--red);
   border-radius: 50%;
   background: rgba(10, 6, 6, 0.8);
-  backdrop-filter: blur(6px);
   color: var(--red);
   font-size: 20px;
   cursor: pointer;
-  z-index: 50;                    /* mas mababa sa popups (100) */
-
-  /* nakatago hangga't hindi nag-i-scroll */
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(12px);
-  transition: opacity 0.3s ease, transform 0.3s ease,
-              visibility 0.3s ease, background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
-.to-top.show {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-.to-top:hover { background: var(--red); color: var(--cream); }
-
-@media (max-width: 600px) {
-  .to-top { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-}
+.to-top:hover { background: var(--red); color: var(--cream); transform: translateY(-2px); }
 
 @media (prefers-reduced-motion: reduce) {
-  .to-top { transition: none; }
+  .to-top, .nav, .logo, .nav-links a, .nav-links a::before, .nav-links a::after, .ripple-toggle {
+    transition: none;
+  }
 } 
 
 /* ===== Arrow sa work cards: eksaktong nasa gitna ===== */

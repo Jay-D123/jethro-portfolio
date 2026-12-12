@@ -452,17 +452,49 @@ galStage.addEventListener('touchend', (e) => {
   galStartX = null;
 });
 
+// ===== Fixed nav backdrop & active section on scroll =====
+const navEl = document.querySelector('.nav');
+const navLinks = [...document.querySelectorAll('.nav-links a[href^="#"]')];
+const navSections = navLinks
+  .map((link) => ({ link, el: document.querySelector(link.getAttribute('href')) }))
+  .filter((item) => item.el);
+
+const syncNavState = () => {
+  if (navEl) navEl.classList.toggle('scrolled', window.scrollY > 20);
+  if (!navSections.length) return;
+
+  const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+  let activeId = navSections[0].el.id;
+
+  if (atBottom) {
+    activeId = navSections[navSections.length - 1].el.id;
+  } else {
+    const line = (navEl ? navEl.offsetHeight : 64) + 120;
+    let bestTop = -Infinity;
+    for (const { el } of navSections) {
+      const top = el.getBoundingClientRect().top;
+      if (top <= line && top > bestTop) {
+        bestTop = top;
+        activeId = el.id;
+      }
+    }
+  }
+
+  navLinks.forEach((link) => {
+    link.classList.toggle('active', link.getAttribute('href') === `#${activeId}`);
+  });
+};
+syncNavState();
+window.addEventListener('scroll', syncNavState, { passive: true });
+
 // ===== Back to top =====
 const toTop = document.getElementById('toTop');
 
-window.addEventListener('scroll', () => {
-  // lalabas kapag lampas na sa isang screen ang na-scroll
-  toTop.classList.toggle('show', window.scrollY > window.innerHeight * 0.8);
-}, { passive: true });
-
-toTop.addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
+if (toTop) {
+  toTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
 
 // ===== Hero parallax =====
 const heroEl = document.querySelector('.hero');
@@ -607,7 +639,8 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
       return;
     }
 
-    const y = target.getBoundingClientRect().top + window.scrollY;
+    const navOffset = id === '#home' || !navEl ? 0 : navEl.offsetHeight;
+    const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - navOffset);
     if (Math.abs(y - window.scrollY) < 80) return;
 
     // kung keyboard ang pinindot (walang pwesto ng mouse), gitna ng link ang patak
