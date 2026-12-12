@@ -487,6 +487,203 @@ const syncNavState = () => {
 syncNavState();
 window.addEventListener('scroll', syncNavState, { passive: true });
 
+// ===== Interactive hanging ID card (About) =====
+const idStage = document.getElementById('aboutIdStage');
+const idWrap = document.getElementById('idCard');
+const idLanyard = document.getElementById('idLanyard');
+const idHint = document.getElementById('idHint');
+const idInner = idWrap ? idWrap.querySelector('.id-card') : null;
+
+if (idStage && idWrap && idLanyard && idInner) {
+  const idCanHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const idReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let x = 0, y = 0;
+  let vx = 0, vy = 0;
+  let cardDeg = 0, vDeg = 0;
+  let rx = 0, ry = 0;
+  let targetRx = 0, targetRy = 0;
+  let gx = 50, gy = 25;
+
+  let dragging = false;
+  let dragStartX = 0, dragStartY = 0;
+  let originX = 0, originY = 0;
+  let dragTargetX = 0, dragTargetY = 0;
+  let rafId = null;
+
+  const getMetric = (name, fallback) => {
+    const val = parseFloat(getComputedStyle(idStage).getPropertyValue(name));
+    return Number.isFinite(val) ? val : fallback;
+  };
+
+  const rubber = (val, limit, cap) => {
+    const abs = Math.abs(val);
+    if (abs <= limit) return val;
+    const extra = Math.min(cap, limit + (abs - limit) * 0.34);
+    return Math.sign(val) * extra;
+  };
+
+  const renderBadge = () => {
+    const restY = getMetric('--id-rest-y', 92);
+    const slotY = getMetric('--id-slot-y', 14);
+    const dy = Math.max(24, restY + slotY + y + 4);
+    const dx = x;
+    const strapLen = Math.hypot(dx, dy);
+    const strapDeg = -Math.atan2(dx, dy) * (180 / Math.PI);
+
+    idLanyard.style.height = strapLen.toFixed(1) + 'px';
+    idLanyard.style.transform = `translateX(-50%) rotate(${strapDeg.toFixed(2)}deg)`;
+
+    idWrap.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${cardDeg.toFixed(2)}deg)`;
+    idInner.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    idInner.style.setProperty('--gx', gx.toFixed(1) + '%');
+    idInner.style.setProperty('--gy', gy.toFixed(1) + '%');
+
+    return strapDeg;
+  };
+
+  const stepBadge = () => {
+    const restY = getMetric('--id-rest-y', 92);
+    const slotY = getMetric('--id-slot-y', 14);
+    const dy = Math.max(24, restY + slotY + y + 4);
+    const strapDeg = -Math.atan2(x, dy) * (180 / Math.PI);
+
+    if (dragging) {
+      const nextX = x + (dragTargetX - x) * 0.45;
+      const nextY = y + (dragTargetY - y) * 0.45;
+      vx = nextX - x;
+      vy = nextY - y;
+      x = nextX;
+      y = nextY;
+    } else {
+      vx = (vx - x * 0.085) * 0.84;
+      vy = (vy - y * 0.095) * 0.82;
+      x += vx;
+      y += vy;
+    }
+
+    const targetDeg = strapDeg * 0.72 + vx * 0.38;
+    vDeg = (vDeg + (targetDeg - cardDeg) * 0.16) * 0.82;
+    cardDeg += vDeg;
+
+    if (dragging) {
+      targetRx = Math.max(-14, Math.min(14, -vy * 0.7));
+      targetRy = Math.max(-16, Math.min(16, vx * 0.7 + x * 0.05));
+    }
+    rx += (targetRx - rx) * 0.18;
+    ry += (targetRy - ry) * 0.18;
+
+    renderBadge();
+
+    const settled =
+      !dragging &&
+      Math.abs(x) < 0.06 && Math.abs(y) < 0.06 &&
+      Math.abs(vx) < 0.06 && Math.abs(vy) < 0.06 &&
+      Math.abs(cardDeg) < 0.06 && Math.abs(vDeg) < 0.06 &&
+      Math.abs(targetRx - rx) < 0.05 && Math.abs(targetRy - ry) < 0.05;
+
+    if (settled) {
+      x = 0; y = 0; vx = 0; vy = 0; cardDeg = 0; vDeg = 0;
+      rx = targetRx; ry = targetRy;
+      renderBadge();
+      rafId = null;
+      return;
+    }
+    rafId = requestAnimationFrame(stepBadge);
+  };
+
+  const wakeBadge = () => {
+    if (!rafId) rafId = requestAnimationFrame(stepBadge);
+  };
+
+  idWrap.addEventListener('pointerdown', (e) => {
+    if (e.button && e.button !== 0) return;
+    dragging = true;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    originX = x;
+    originY = y;
+    dragTargetX = x;
+    dragTargetY = y;
+    idWrap.classList.add('is-dragging');
+    if (idHint) idHint.classList.add('hidden');
+    if (idWrap.setPointerCapture) idWrap.setPointerCapture(e.pointerId);
+    wakeBadge();
+  });
+
+  idWrap.addEventListener('pointermove', (e) => {
+    const r = idWrap.getBoundingClientRect();
+    if (r.width && r.height) {
+      gx = Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
+      gy = Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100));
+    }
+
+    if (dragging) {
+      const rawX = originX + (e.clientX - dragStartX);
+      const rawY = originY + (e.clientY - dragStartY);
+      const minY = -(getMetric('--id-rest-y', 92) - 24);
+      dragTargetX = rubber(rawX, 145, 220);
+      dragTargetY = rawY < minY ? minY : rubber(rawY, 105, 165);
+      wakeBadge();
+    } else if (idCanHover && r.width && r.height) {
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      targetRx = -ny * 12;
+      targetRy = nx * 14;
+      wakeBadge();
+    }
+  });
+
+  const releaseBadge = () => {
+    if (!dragging) return;
+    dragging = false;
+    idWrap.classList.remove('is-dragging');
+    targetRx = 0;
+    targetRy = 0;
+    wakeBadge();
+  };
+
+  idWrap.addEventListener('pointerup', releaseBadge);
+  idWrap.addEventListener('pointercancel', releaseBadge);
+  idWrap.addEventListener('pointerleave', () => {
+    if (!dragging) {
+      targetRx = 0;
+      targetRy = 0;
+      gx = 50;
+      gy = 25;
+      wakeBadge();
+    }
+  });
+
+  // Keyboard nudge support (Space/Enter swings the badge)
+  idWrap.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      vx += 14;
+      vy += 6;
+      if (idHint) idHint.classList.add('hidden');
+      wakeBadge();
+    }
+  });
+
+  // Gentle sway when About scrolls into view
+  if (!idReduceMotion && 'IntersectionObserver' in window) {
+    let nudged = false;
+    const idObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && !nudged) {
+          nudged = true;
+          vx = 7;
+          vy = 3;
+          wakeBadge();
+        }
+      });
+    }, { threshold: 0.35 });
+    idObserver.observe(idStage);
+  }
+
+  renderBadge();
+}
+
 // ===== Back to top =====
 const toTop = document.getElementById('toTop');
 

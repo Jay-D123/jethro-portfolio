@@ -18,7 +18,7 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css?v=4">
   <script>
@@ -385,9 +385,46 @@
 <!-- ABOUT -->
 <section class="about" id="about">
 
-  <div class="about-photo">
+  <div class="about-id-stage" id="aboutIdStage">
     <div class="about-circle"></div>
-    <img src="assets/images/jethro-about-cutout.png" alt="Jethro Dometita">
+
+    <div class="id-lanyard" id="idLanyard" aria-hidden="true">
+      <div class="id-strap">
+        <span class="id-strap-text">JD • CREATIVE • 2026</span>
+      </div>
+      <div class="id-clasp">
+        <span class="id-clasp-collar"></span>
+        <span class="id-clasp-hook"></span>
+      </div>
+    </div>
+
+    <div class="id-card-wrap" id="idCard" tabindex="0" role="img" aria-label="Interactive ID badge of Jethro Dometita. Drag to pull and swing.">
+      <div class="id-card">
+        <div class="id-glare" aria-hidden="true"></div>
+        <div class="id-slot" aria-hidden="true"></div>
+
+        <div class="id-card-top">
+          <span class="id-brand">JD</span>
+          <span class="id-badge-code">CREATIVE PASS<small>ID • 2026</small></span>
+        </div>
+
+        <div class="id-portrait">
+          <img src="assets/images/jethro-id-cutout.png" alt="Jethro Dometita" draggable="false">
+        </div>
+
+        <div class="id-card-bottom">
+          <p class="id-sig">Jethro</p>
+          <p class="id-role">WEB DEV • VIDEO EDITOR • DESIGNER</p>
+          <div class="id-meta">
+            <span>BSIS '26</span>
+            <span class="id-meta-dot" aria-hidden="true"></span>
+            <span>PORTFOLIO</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <span class="id-hint" id="idHint" aria-hidden="true">DRAG TO PULL</span>
   </div>
 
   <div class="about-text">
