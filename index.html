@@ -672,18 +672,45 @@
       <a class="pill" href="mailto:jethrodometita.work@gmail.com">✉ jethrodometita.work@gmail.com</a>
       <a class="pill" href="https://www.facebook.com/share/1FDML8zvUA/" target="_blank" rel="noopener">f Facebook</a>
     </div>
+
+    <div class="qr-row">
+      <figure class="qr">
+        <img src="assets/images/qr-email.png" alt="QR code para sa email">
+        <figcaption>Email QR</figcaption>
+      </figure>
+      <figure class="qr">
+        <img src="assets/images/qr-facebook.png" alt="QR code para sa Facebook">
+        <figcaption>Facebook QR</figcaption>
+      </figure>
+    </div>
   </div>
 
-  <div class="qr-row">
-    <figure class="qr">
-      <img src="assets/images/qr-email.png" alt="QR code para sa email">
-      <figcaption>Email QR</figcaption>
-    </figure>
-    <figure class="qr">
-      <img src="assets/images/qr-facebook.png" alt="QR code para sa Facebook">
-      <figcaption>Facebook QR</figcaption>
-    </figure>
-  </div>
+  <form class="contact-form" id="contactForm" action="https://api.web3forms.com/submit" method="POST">
+    <input type="hidden" name="access_key" value="0e5f793a-4abd-4d62-81b3-33ffc29d59a1">
+    <input type="hidden" name="subject" value="New Portfolio Inquiry — Jethro Dometita">
+    <input type="hidden" name="from_name" value="Jethro Portfolio">
+    <input type="checkbox" name="botcheck" class="hidden-botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <div class="field">
+      <label for="cName">Your Name</label>
+      <input id="cName" name="name" type="text" placeholder="What's your name?" required>
+    </div>
+
+    <div class="field">
+      <label for="cEmail">Your Email</label>
+      <input id="cEmail" name="email" type="email" placeholder="What's your email?" required>
+    </div>
+
+    <div class="field">
+      <label for="cMsg">Your Message</label>
+      <textarea id="cMsg" name="message" rows="4" placeholder="What do you want to say?" required></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn form-submit" type="submit">SEND MESSAGE →</button>
+      <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+    </div>
+  </form>
 </section>
 
 <!-- FOOTER -->

@@ -784,6 +784,50 @@ if (idStage && idWrap && idLanyard && idInner) {
   renderBadge();
 }
 
+// ===== Contact form (Web3Forms) =====
+const contactForm = document.getElementById('contactForm');
+const formStatus = document.getElementById('formStatus');
+
+if (contactForm && formStatus) {
+  const submitBtn = contactForm.querySelector('.form-submit');
+
+  contactForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const keyInput = contactForm.querySelector('input[name="access_key"]');
+    const accessKey = keyInput ? keyInput.value.trim() : '';
+
+    if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+      formStatus.className = 'form-status err';
+      formStatus.textContent = 'Add your Web3Forms access key in index.html to enable direct sending.';
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    formStatus.className = 'form-status';
+    formStatus.textContent = 'Sending...';
+
+    try {
+      const res = await fetch(contactForm.action, {
+        method: 'POST',
+        body: new FormData(contactForm),
+      });
+      const data = await res.json();
+      if (data.success) {
+        formStatus.className = 'form-status ok';
+        formStatus.textContent = 'Message sent! I will get back to you soon.';
+        contactForm.reset();
+      } else {
+        throw new Error(data.message || 'Failed to send');
+      }
+    } catch {
+      formStatus.className = 'form-status err';
+      formStatus.textContent = 'Could not send right now. Please email jethrodometita.work@gmail.com.';
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+}
+
 // ===== Back to top =====
 const toTop = document.getElementById('toTop');
 
