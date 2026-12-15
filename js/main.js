@@ -592,6 +592,27 @@ const syncNavState = () => {
 syncNavState();
 window.addEventListener('scroll', syncNavState, { passive: true });
 
+// ===== Subtle pointer spotlight on primary cards and buttons =====
+const spotlightTargets = document.querySelectorAll('.btn, .service-card, .exp-card');
+const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const reduceSpotlightMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (finePointer && !reduceSpotlightMotion) {
+  spotlightTargets.forEach((target) => {
+    target.addEventListener('pointermove', (event) => {
+      const bounds = target.getBoundingClientRect();
+      const x = ((event.clientX - bounds.left) / bounds.width) * 100;
+      const y = ((event.clientY - bounds.top) / bounds.height) * 100;
+      target.style.setProperty('--spot-x', `${x.toFixed(1)}%`);
+      target.style.setProperty('--spot-y', `${y.toFixed(1)}%`);
+    });
+    target.addEventListener('pointerleave', () => {
+      target.style.removeProperty('--spot-x');
+      target.style.removeProperty('--spot-y');
+    });
+  });
+}
+
 // ===== Tool category filters =====
 const toolFilters = [...document.querySelectorAll('.tool-filter')];
 const tools = [...document.querySelectorAll('.tool')];
