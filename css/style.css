@@ -13,6 +13,8 @@ body {
   background: radial-gradient(ellipse at 75% 0%, #2a0a0d 0%, var(--bg) 60%);
   color: var(--cream);
   font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ===== Nav ===== */
