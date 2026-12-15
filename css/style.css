@@ -236,8 +236,28 @@ body {
   font-size: 12px;
   letter-spacing: 0.2em;
   text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 .btn:hover { background: var(--red); }
+.hero-actions,
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.hero-actions .btn,
+.about-actions .btn {
+  margin-top: 0;
+}
+.btn-ghost {
+  border-color: rgba(241, 230, 208, 0.28);
+  color: var(--muted);
+}
+.btn-ghost:hover {
+  border-color: var(--red);
+  color: var(--cream);
+}
 
 .hero-cards { display: flex; gap: 16px; margin-top: 40px; }
 .info-card {
@@ -1111,7 +1131,7 @@ body {
 }
 .pill:hover { background: var(--red); }
 
-.qr-row { display: flex; gap: 16px; margin-top: 28px; }
+.qr-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 28px; }
 
 .contact-form {
   width: 100%;
