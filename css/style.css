@@ -1313,7 +1313,35 @@ body {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 12px;
-  margin: 28px 0 32px;
+  margin: 18px 0 32px;
+}
+
+.tool-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.tool-filter {
+  appearance: none;
+  border: 1px solid rgba(241, 230, 208, 0.18);
+  border-radius: 999px;
+  background: rgba(10, 6, 6, 0.45);
+  color: var(--muted);
+  padding: 8px 14px;
+  font: 600 10px 'Inter', sans-serif;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tool-filter:hover,
+.tool-filter.active {
+  color: var(--cream);
+  border-color: rgba(179, 38, 45, 0.68);
+  background: rgba(179, 38, 45, 0.14);
+  box-shadow: 0 0 14px rgba(179, 38, 45, 0.12);
 }
 
 .skills-grid {
@@ -1327,6 +1355,24 @@ body {
   margin-top: 0;
 }
 
+.skills-group {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.skills-group.is-related {
+  transform: translateY(-2px);
+}
+
+.skills-group.is-related .skill-label {
+  text-shadow: 0 0 14px rgba(179, 38, 45, 0.72);
+}
+
+.skills-group.is-related .chip {
+  border-color: rgba(179, 38, 45, 0.58);
+  background: rgba(179, 38, 45, 0.09);
+  box-shadow: 0 0 12px rgba(179, 38, 45, 0.08);
+}
+
 .tool {
   border: 1px solid rgba(179, 38, 45, 0.3);
   background: rgba(179, 38, 45, 0.06);
@@ -1335,6 +1381,20 @@ body {
   font-size: 13px;
   font-weight: 600;
   text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.tool:hover,
+.tool.is-selected {
+  transform: translateY(-3px);
+  border-color: rgba(179, 38, 45, 0.78);
+  background: rgba(179, 38, 45, 0.12);
+  box-shadow: 0 10px 24px rgba(179, 38, 45, 0.12);
+}
+
+.tool.is-filtered {
+  display: none;
 }
 
 .tool-icon {

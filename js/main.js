@@ -587,6 +587,67 @@ const syncNavState = () => {
 syncNavState();
 window.addEventListener('scroll', syncNavState, { passive: true });
 
+// ===== Tool category filters =====
+const toolFilters = [...document.querySelectorAll('.tool-filter')];
+const tools = [...document.querySelectorAll('.tool')];
+const skillsGroups = [...document.querySelectorAll('.skills-group')];
+
+const clearToolSelection = () => {
+  tools.forEach((tool) => {
+    tool.classList.remove('is-selected');
+    tool.setAttribute('aria-pressed', 'false');
+  });
+};
+
+toolFilters.forEach((filter) => {
+  filter.addEventListener('click', () => {
+    const category = filter.dataset.filter;
+    toolFilters.forEach((item) => {
+      const active = item === filter;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    clearToolSelection();
+
+    tools.forEach((tool) => {
+      const categories = (tool.dataset.category || '').split(/\s+/);
+      tool.classList.toggle('is-filtered', category !== 'all' && !categories.includes(category));
+    });
+
+    skillsGroups.forEach((group) => {
+      group.classList.remove('is-related');
+    });
+  });
+});
+
+const selectTool = (tool) => {
+  const wasSelected = tool.classList.contains('is-selected');
+  clearToolSelection();
+  if (wasSelected) {
+    skillsGroups.forEach((group) => group.classList.remove('is-related'));
+    return;
+  }
+
+  tool.classList.add('is-selected');
+  tool.setAttribute('aria-pressed', 'true');
+  const relatedSkills = (tool.dataset.skills || '').split(/\s+/);
+  skillsGroups.forEach((group) => {
+    const label = group.querySelector('.skill-label');
+    const groupType = label && label.textContent.toLowerCase().includes('video') ? 'video' : 'technical';
+    group.classList.toggle('is-related', relatedSkills.includes(groupType));
+  });
+};
+
+tools.forEach((tool) => {
+  tool.addEventListener('click', () => selectTool(tool));
+  tool.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      selectTool(tool);
+    }
+  });
+});
+
 // ===== Interactive hanging ID card (About) =====
 const idStage = document.getElementById('aboutIdStage');
 const idWrap = document.getElementById('idCard');
