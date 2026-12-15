@@ -784,6 +784,26 @@ if (idStage && idWrap && idLanyard && idInner) {
   renderBadge();
 }
 
+// ===== 3D glass tilt on Education emblems =====
+const eduHoverOk = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+if (eduHoverOk) {
+  document.querySelectorAll('.edu-card').forEach((card) => {
+    const glass = card.querySelector('.edu-glass');
+    if (!glass) return;
+
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      glass.style.transform = `rotateX(${(-ny * 22).toFixed(1)}deg) rotateY(${(nx * 24).toFixed(1)}deg)`;
+    });
+
+    card.addEventListener('pointerleave', () => {
+      glass.style.transform = '';
+    });
+  });
+}
+
 // ===== Contact form (Web3Forms) =====
 const contactForm = document.getElementById('contactForm');
 const formStatus = document.getElementById('formStatus');
