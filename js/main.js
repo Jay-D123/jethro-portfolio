@@ -560,7 +560,12 @@ const navSections = navLinks
   .filter((item) => item.el);
 
 const syncNavState = () => {
-  if (navEl) navEl.classList.toggle('scrolled', window.scrollY > 20);
+  if (navEl) {
+    navEl.classList.toggle('scrolled', window.scrollY > 20);
+    const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = scrollableHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollableHeight)) : 0;
+    navEl.style.setProperty('--scroll-progress', progress.toFixed(4));
+  }
   if (!navSections.length) return;
 
   const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
